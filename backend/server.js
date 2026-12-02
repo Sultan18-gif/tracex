@@ -88,6 +88,7 @@ app.locals.firebase = {
   FIREBASE_INIT_VERSION,
 };
 global.__tracexFirebase = app.locals.firebase;
+const { requireAuth } = require("./middleware/authMiddleware");
 module.exports = app;
 
 // Vercel terminates TLS before invoking the Express service. Trusting the
@@ -194,18 +195,21 @@ const webauthnRoutes =
 
 const veyraRoutes =
   require("./routes/veyraRoutes");
+const biometricRoutes =
+  require("./routes/biometricRoutes");
 
 /* =========================================================
    MOUNT API ROUTES
 ========================================================= */
 
-app.use("/api/wallets", walletRoutes);
-app.use("/api/transactions", transactionRoutes);
-app.use("/api/cases", caseRoutes);
-app.use("/api/reports", reportRoutes);
-app.use("/api/vasps", vaspRoutes);
+app.use("/api/wallets", requireAuth, walletRoutes);
+app.use("/api/transactions", requireAuth, transactionRoutes);
+app.use("/api/cases", requireAuth, caseRoutes);
+app.use("/api/reports", requireAuth, reportRoutes);
+app.use("/api/vasps", requireAuth, vaspRoutes);
 app.use("/api/webauthn", webauthnRoutes);
-app.use("/api/veyra", veyraRoutes);
+app.use("/api/veyra", requireAuth, veyraRoutes);
+app.use("/api/biometrics", biometricRoutes);
 
 console.log("WebAuthn routes mounted successfully");
 

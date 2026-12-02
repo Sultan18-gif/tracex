@@ -7,6 +7,36 @@ const ML_API_URL = (
   "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
+class MLServiceError extends Error {
+  constructor(message, code = "ML_SERVICE_UNAVAILABLE") {
+    super(message);
+    this.name = "MLServiceError";
+    this.code = code;
+  }
+}
+
+function validateMLAnalysis(data) {
+  const riskScore = Number(data?.riskScore);
+
+  if (
+    !data ||
+    !Number.isFinite(riskScore) ||
+    riskScore < 0 ||
+    riskScore > 100 ||
+    typeof data.riskLevel !== "string"
+  ) {
+    throw new MLServiceError(
+      "The ML risk engine returned an invalid scoring response.",
+      "ML_SERVICE_INVALID_RESPONSE"
+    );
+  }
+
+  return {
+    ...data,
+    riskScore: Number(riskScore.toFixed(2)),
+  };
+}
+
 // Small, explicit attribution set for high-confidence demo/test detection.
 // Unrecognised addresses remain unattributed; never infer an entity from an
 // address pattern alone.
@@ -128,14 +158,38 @@ async function analyzeTransactionsWithML(transactions, walletAddress) {
   }
 
   const features = buildWalletFeatures(transactions, walletAddress);
-  const response = await axios.post(`${ML_API_URL}/predict`, features, {
-    timeout: 10000,
-  });
+  try {
+    const response = await axios.post(`${ML_API_URL}/predict`, features, {
+      timeout: 10000,
+    });
 
-  return response.data;
+    return validateMLAnalysis(response.data);
+  } catch (error) {
+    if (error instanceof MLServiceError) {
+      throw error;
+    }
+
+    if (error.response) {
+      throw new MLServiceError(
+        `The ML risk engine could not score this wallet (service returned ${error.response.status}).`,
+        "ML_SERVICE_INVALID_RESPONSE"
+      );
+    }
+
+    if (error.code === "ECONNABORTED") {
+      throw new MLServiceError(
+        "The ML risk engine timed out while scoring this wallet."
+      );
+    }
+
+    throw new MLServiceError(
+      "The ML risk engine is unavailable. Start the local ML service with `npm run dev`, or configure ML_SERVICE_URL for the backend."
+    );
+  }
 }
 
 module.exports = {
   analyzeTransactionsWithML,
   buildWalletFeatures,
+  MLServiceError,
 };

@@ -87,7 +87,10 @@ const analyzeTransactions = async (req, res) => {
       error
     );
 
-    const status = error.code === "ECONNREFUSED" || error.code === "ECONNABORTED"
+    const status = error.code === "ML_SERVICE_UNAVAILABLE" ||
+      error.code === "ML_SERVICE_INVALID_RESPONSE" ||
+      error.code === "ECONNREFUSED" ||
+      error.code === "ECONNABORTED"
       ? 503
       : 500;
 

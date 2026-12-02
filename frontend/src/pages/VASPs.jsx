@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
-import { API_BASE_URL } from "../api";
+import { API_BASE_URL, authenticatedFetch } from "../api";
 import { auth } from "../firebase";
 import usePermissions from "../hooks/usePermissions";
 
@@ -63,7 +63,7 @@ export default function VASPProviders() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_BASE_URL}/vasps`);
+      const response = await authenticatedFetch(`${API_BASE_URL}/vasps`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch VASPs");
@@ -193,7 +193,7 @@ export default function VASPProviders() {
 
       const token = await getAuthToken();
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         editingVasp
           ? `${API_BASE_URL}/vasps/${encodeURIComponent(
               editingVasp.id
@@ -273,7 +273,7 @@ export default function VASPProviders() {
 
       const token = await getAuthToken();
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE_URL}/vasps/${encodeURIComponent(
           vasp.id
         )}`,

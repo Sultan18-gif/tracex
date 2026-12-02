@@ -29,7 +29,7 @@ import {
   ArcLayer,
 } from "@deck.gl/layers";
 
-import { API_BASE_URL } from "../api";
+import { API_BASE_URL, authenticatedFetch } from "../api";
 
 setWorkerUrl(maplibreWorker);
 
@@ -540,7 +540,7 @@ export default function NetworkGraph({
       try {
 
         const response =
-          await fetch(
+          await authenticatedFetch(
             `${API_BASE_URL}/vasps`
           );
 
@@ -604,7 +604,7 @@ export default function NetworkGraph({
 
 
         const response =
-          await fetch(
+          await authenticatedFetch(
             `${API_BASE_URL}/transactions/${walletAddress}`
           );
 

@@ -268,7 +268,7 @@ function Signup() {
     );
 
     setTimeout(() => {
-      navigate("/");
+      navigate("/login");
     }, 1500);
   };
 

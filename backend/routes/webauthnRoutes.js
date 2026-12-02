@@ -482,6 +482,8 @@ router.post("/login/options", async (req, res) => {
       });
     }
 
+    await requireFirebaseUser(req, email);
+
     const { reference, user } = await loadUser(email);
 
     if (!user || (user.passkeys || []).length === 0) {
@@ -537,6 +539,8 @@ router.post("/login/verify", async (req, res) => {
         error: "Email and WebAuthn response are required",
       });
     }
+
+    await requireFirebaseUser(req, email);
 
     const { reference, user } = await loadUser(email);
 

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { signOut } from "firebase/auth";
 import Sidebar from "./Sidebar";
+import { auth } from "../firebase";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -10,11 +12,11 @@ export default function Navbar() {
   const location = useLocation();
 
   // LOGOUT: Only the Sign out button calls this.
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setProfileOpen(false);
     setMenuOpen(false);
-    localStorage.removeItem("authenticated");
-    window.location.href = "/";
+    await signOut(auth);
+    navigate("/login", { replace: true });
   };
 
   // BACK: Never logs out.

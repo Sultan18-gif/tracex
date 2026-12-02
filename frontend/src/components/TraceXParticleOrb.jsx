@@ -11,6 +11,19 @@ function randomNormal() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
+function createScatterPosition() {
+  const z = rand(-1, 1);
+  const ring = Math.sqrt(1 - z * z);
+  const angle = rand(0, Math.PI * 2);
+  const distance = rand(0.78, 1.45);
+
+  return {
+    startX: Math.cos(angle) * ring * distance,
+    startY: z * distance,
+    startZ: Math.sin(angle) * ring * distance,
+  };
+}
+
 /* =========================================
    TRACEX LOGO PARTICLE GENERATOR
    Logo PNG is used only as a particle mask.
@@ -248,7 +261,10 @@ function createSphereParticles() {
     });
   }
 
-  return particles;
+  return particles.map((particle) => ({
+    ...particle,
+    ...createScatterPosition(),
+  }));
 }
 
 /* =========================================
@@ -275,7 +291,10 @@ function createInnerSphereParticles() {
     });
   }
 
-  return particles;
+  return particles.map((particle) => ({
+    ...particle,
+    ...createScatterPosition(),
+  }));
 }
 
 /* =========================================
@@ -397,6 +416,38 @@ function drawParticleSphere(
     };
   };
 
+  const reactToRipples = (x, y, elapsed, strength = 1) => {
+    const maxAge = 1900;
+    const ripples = (interaction.ripples || []).filter(
+      (ripple) => elapsed - ripple.startedAt < maxAge
+    );
+    interaction.ripples = ripples;
+
+    let offsetX = 0;
+    let offsetY = 0;
+
+    for (const ripple of ripples) {
+      const originX = ripple.x * width;
+      const originY = ripple.y * height;
+      const dx = x - originX;
+      const dy = y - originY;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 0.001) continue;
+
+      const age = elapsed - ripple.startedAt;
+      const waveRadius = age * 0.17;
+      const band = Math.abs(distance - waveRadius);
+      if (band > 92) continue;
+
+      const envelope = Math.pow(1 - band / 92, 2) * (1 - age / maxAge);
+      const wave = Math.sin((distance - waveRadius) * 0.16) * 11 * envelope * strength;
+      offsetX += (dx / distance) * wave;
+      offsetY += (dy / distance) * wave;
+    }
+
+    return { x: x + offsetX, y: y + offsetY };
+  };
+
   /* =========================================
      TRACEX CONSTELLATION LOGO
   ========================================= */
@@ -466,9 +517,10 @@ function drawParticleSphere(
 
       // The logo stars also respond to the pointer.
       const reaction = reactToPointer(x, y, 1.25);
+      const ripple = reactToRipples(reaction.x, reaction.y, elapsed, 1.25);
 
-      x = reaction.x;
-      y = reaction.y;
+      x = ripple.x;
+      y = ripple.y;
 
       // Soft cyan glow.
       ctx.beginPath();
@@ -528,9 +580,9 @@ function drawParticleSphere(
 
     /* USER-CONTROLLED GLOBE ROTATION */
 
-    // No automatic rotation or mouse-hover tilt.
-    // The globe and its 3D TRACEX logo move only while the user drags.
-    const rotationY = interaction.rotationY;
+    // Slow continuous movement keeps the assembled particle sphere alive;
+    // drag rotation is added on top without fighting the user's gesture.
+    const rotationY = interaction.rotationY + elapsed * (reducedMotion ? 0 : 0.000055);
     const rotationX = interaction.rotationX - 0.12;
 
     const cosY = Math.cos(rotationY);
@@ -563,13 +615,18 @@ function drawParticleSphere(
 
     const projected = [];
 
+    const formation = reducedMotion ? 1 : 1 - Math.pow(1 - clamp(elapsed / 2400, 0, 1), 3);
+
     for (const p of particles) {
-      const rx = p.x * cosY - p.z * sinY;
-      const rz = p.x * sinY + p.z * cosY;
+      const localX = p.startX + (p.x - p.startX) * formation;
+      const localY = p.startY + (p.y - p.startY) * formation;
+      const localZ = p.startZ + (p.z - p.startZ) * formation;
+      const rx = localX * cosY - localZ * sinY;
+      const rz = localX * sinY + localZ * cosY;
 
-      const ry = p.y * cosX - rz * sinX;
+      const ry = localY * cosX - rz * sinX;
 
-      const depth = p.y * sinX + rz * cosX;
+      const depth = localY * sinX + rz * cosX;
 
       const perspective = 1 / (1 - depth * 0.12);
 
@@ -578,9 +635,10 @@ function drawParticleSphere(
 
       // Interactive movement of outer globe particles.
       const reaction = reactToPointer(x, y, 1);
+      const ripple = reactToRipples(reaction.x, reaction.y, elapsed);
 
-      x = reaction.x;
-      y = reaction.y;
+      x = ripple.x;
+      y = ripple.y;
 
       const front = clamp((depth + 1) / 2, 0, 1);
 
@@ -592,9 +650,9 @@ function drawParticleSphere(
 
       const cool = clamp((rx + 1) / 2, 0, 1);
 
-      const red = Math.round(35 + cool * 38);
-      const green = Math.round(132 + cool * 88);
-      const blue = Math.round(220 + cool * 35);
+      const red = Math.round(128 + cool * 70);
+      const green = Math.round(148 + cool * 70);
+      const blue = Math.round(170 + cool * 72);
 
       const size =
         p.size *
@@ -652,12 +710,15 @@ function drawParticleSphere(
     const innerProjected = [];
 
     for (const p of innerParticles) {
-      const rx = p.x * iCosY - p.z * iSinY;
-      const rz = p.x * iSinY + p.z * iCosY;
+      const localX = p.startX + (p.x - p.startX) * formation;
+      const localY = p.startY + (p.y - p.startY) * formation;
+      const localZ = p.startZ + (p.z - p.startZ) * formation;
+      const rx = localX * iCosY - localZ * iSinY;
+      const rz = localX * iSinY + localZ * iCosY;
 
-      const ry = p.y * iCosX - rz * iSinX;
+      const ry = localY * iCosX - rz * iSinX;
 
-      const depth = p.y * iSinX + rz * iCosX;
+      const depth = localY * iSinX + rz * iCosX;
 
       const front = clamp((depth + 1) / 2, 0, 1);
 
@@ -672,9 +733,10 @@ function drawParticleSphere(
         particleY,
         0.85
       );
+      const ripple = reactToRipples(reaction.x, reaction.y, elapsed, 0.85);
 
-      particleX = reaction.x;
-      particleY = reaction.y;
+      particleX = ripple.x;
+      particleY = ripple.y;
 
       innerProjected.push({
         x: particleX,
@@ -864,6 +926,7 @@ export default function TraceXParticleOrb({ className = "" }) {
     pointerX: 0.5,
     pointerY: 0.5,
     pointerActive: false,
+    ripples: [],
   });
 
   /* =========================================
@@ -903,6 +966,33 @@ export default function TraceXParticleOrb({ className = "" }) {
 
       rendererRef.current = null;
     };
+  }, []);
+
+  /* Any landing-page click creates a short-lived surface wave. The click is
+     mapped to the globe canvas so users can interact from any part of the
+     hero without a separate overlay or global animation loop. */
+  useEffect(() => {
+    const handlePageClick = (event) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const state = interactionRef.current;
+      state.ripples = [
+        ...(state.ripples || []).slice(-4),
+        {
+          x: clamp((event.clientX - rect.left) / rect.width, 0, 1),
+          y: clamp((event.clientY - rect.top) / rect.height, 0, 1),
+          startedAt: performance.now(),
+        },
+      ];
+      rendererRef.current?.requestRender();
+    };
+
+    window.addEventListener("click", handlePageClick, { passive: true });
+    return () => window.removeEventListener("click", handlePageClick);
   }, []);
 
   /* =========================================
@@ -1152,7 +1242,7 @@ export default function TraceXParticleOrb({ className = "" }) {
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        aria-label="Interactive TRACEX particle globe. Move or touch to disturb particles, drag to rotate, and drag to rotate."
+        aria-label="Interactive TRACEX particle globe. Click anywhere on the landing page to create a surface ripple, or drag the globe to rotate it."
         role="img"
       />
     </div>
