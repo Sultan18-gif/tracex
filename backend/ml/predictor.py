@@ -56,7 +56,12 @@ def predict_risk(features):
         + row["phishing_exposure"] * 15
         + row["drainer_exposure"] * 15
     )
-    final_score = min(100, (ml_score + aml_bonus) * 10)
+    # `ml_score` is already on a 0–100 scale: fraud_probability is weighted
+    # to 75 points and anomaly detection to 25 points. Multiplying it again
+    # by 10 forced nearly every non-zero result to 100, making the risk score
+    # appear broken. Exposure indicators are additive points on that same
+    # 0–100 scale.
+    final_score = min(100, ml_score + aml_bonus)
     risk_level = "Critical" if final_score >= 80 else "High" if final_score >= 60 else "Medium" if final_score >= 35 else "Low"
 
     reasons = []

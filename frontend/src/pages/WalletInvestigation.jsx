@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { API_BASE_URL, analyzeWallet } from "../api";
+import { API_BASE_URL, analyzeWallet, authenticatedFetch } from "../api";
 
 const initialWallet = {
   address: "",
@@ -175,6 +175,7 @@ export default function WalletInvestigation() {
   const [wallet, setWallet] = useState(initialWallet);
   const [transactions, setTransactions] = useState([]);
   const [mlAnalysis, setMlAnalysis] = useState(null);
+  const [mlStatus, setMlStatus] = useState({ state: "idle", message: "" });
   const [analysisRun, setAnalysisRun] = useState(false);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState("");
@@ -295,11 +296,12 @@ export default function WalletInvestigation() {
     setActionMessage("");
     setAnalysisRun(true);
     setMlAnalysis(null);
+    setMlStatus({ state: "loading", message: "Running the ML risk model…" });
 
     try {
       const analyzedWallet = await analyzeWallet(targetAddress);
 
-      const transactionResponse = await fetch(
+      const transactionResponse = await authenticatedFetch(
         `${API_BASE_URL}/transactions/${encodeURIComponent(
           targetAddress
         )}`
@@ -325,7 +327,7 @@ export default function WalletInvestigation() {
       setTransactions(normalizedTransactions);
 
       try {
-        const mlResponse = await fetch(
+        const mlResponse = await authenticatedFetch(
           `${API_BASE_URL}/transactions/${encodeURIComponent(
             targetAddress
           )}/analyze`,
@@ -336,14 +338,31 @@ export default function WalletInvestigation() {
 
         if (mlResponse.ok) {
           const mlData = await mlResponse.json();
-          setMlAnalysis(mlData.mlAnalysis || null);
+          if (!mlData?.mlAnalysis) {
+            throw new Error("The ML risk engine returned no analysis.");
+          }
+
+          setMlAnalysis(mlData.mlAnalysis);
+          setMlStatus({ state: "ready", message: "ML risk model completed." });
         } else {
+          const errorData = await mlResponse.json().catch(() => null);
           setMlAnalysis(null);
-          console.error("ML analysis request failed");
+          setMlStatus({
+            state: "unavailable",
+            message:
+              errorData?.message ||
+              "The ML risk engine is unavailable. A rules-based fallback score is shown instead.",
+          });
         }
       } catch (mlError) {
         console.error("ML analysis failed:", mlError);
         setMlAnalysis(null);
+        setMlStatus({
+          state: "unavailable",
+          message:
+            mlError?.message ||
+            "The ML risk engine is unavailable. A rules-based fallback score is shown instead.",
+        });
       }
 
       setWallet({
@@ -415,7 +434,7 @@ export default function WalletInvestigation() {
     setActionMessage("");
 
     try {
-      const caseResponse = await fetch(
+      const caseResponse = await authenticatedFetch(
         `${API_BASE_URL}/cases`,
         {
           method: "POST",
@@ -457,7 +476,7 @@ export default function WalletInvestigation() {
         );
       }
 
-      const reportResponse = await fetch(
+      const reportResponse = await authenticatedFetch(
         `${API_BASE_URL}/reports/generate`,
         {
           method: "POST",
@@ -513,7 +532,7 @@ export default function WalletInvestigation() {
     setActionMessage("");
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE_URL}/cases`,
         {
           method: "POST",
@@ -787,6 +806,23 @@ export default function WalletInvestigation() {
             {actionMessage}
           </p>
         </div>
+      )}
+
+      {analysisRun && mlStatus.state === "unavailable" && (
+        <section
+          className="cs-panel"
+          style={{
+            marginTop: "18px",
+            borderColor: "rgba(250, 204, 21, 0.38)",
+          }}
+        >
+          <p className="cs-panel-subtext" style={{ margin: 0 }}>
+            ML risk model unavailable
+          </p>
+          <p className="cs-row-subtext" style={{ margin: "7px 0 0" }}>
+            {mlStatus.message} Showing a transparent rules-based fallback risk score until the ML engine is available.
+          </p>
+        </section>
       )}
 
       {/* AI / ML Fraud Analysis */}

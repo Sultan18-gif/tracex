@@ -9,22 +9,35 @@ export const API_BASE_URL = "/api";
 
 const API_URL = API_BASE_URL;
 
+export async function getAuthHeaders(forceRefresh = false) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error("Your secure session has ended. Please sign in again.");
+  }
+
+  return { Authorization: `Bearer ${await currentUser.getIdToken(forceRefresh)}` };
+}
+
+export async function authenticatedFetch(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...(await getAuthHeaders()),
+      ...(options.headers || {}),
+    },
+  });
+}
+
 /* =========================================================
    API REQUEST HELPER
 ========================================================= */
 
 export async function apiRequest(endpoint, options = {}) {
-  const currentUser = auth.currentUser;
-  const idToken = currentUser
-    ? await currentUser.getIdToken()
-    : null;
-
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await authenticatedFetch(`${API_URL}${endpoint}`, {
     ...options,
 
     headers: {
       "Content-Type": "application/json",
-      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
       ...(options.headers || {}),
     },
   });

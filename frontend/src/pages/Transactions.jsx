@@ -2,7 +2,7 @@ import usePermissions from "../hooks/usePermissions";
 
 import { useEffect, useMemo, useState } from "react";
 
-import { API_BASE_URL } from "../api";
+import { API_BASE_URL, authenticatedFetch } from "../api";
 
 import { auth } from "../firebase";
 
@@ -121,7 +121,7 @@ export default function Transactions() {
       setTransactions([]);
       setVisibleCount(10);
 
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_BASE_URL}/transactions/${encodeURIComponent(
           address
         )}`
@@ -560,7 +560,7 @@ export default function Transactions() {
 
 
       const response =
-        await fetch(
+        await authenticatedFetch(
           `${API_BASE_URL}/transactions/${encodeURIComponent(
             transactionId
           )}`,
@@ -763,7 +763,7 @@ export default function Transactions() {
 
 
       const response =
-        await fetch(
+        await authenticatedFetch(
           `${API_BASE_URL}/transactions/${encodeURIComponent(
             transactionId
           )}`,

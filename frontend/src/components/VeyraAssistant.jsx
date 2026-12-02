@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./VeyraAssistant.css";
+import { authenticatedFetch } from "../api";
 
 const starterPrompts = [
   { label: "Summarize a wallet investigation", message: "How should I summarize a wallet investigation?" },
@@ -51,7 +52,7 @@ function VeyraAssistant() {
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/veyra/chat", {
+      const response = await authenticatedFetch("/api/veyra/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

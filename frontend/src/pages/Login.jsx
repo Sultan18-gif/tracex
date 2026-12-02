@@ -9,7 +9,7 @@ import {
 import { startAuthentication } from "@simplewebauthn/browser";
 
 import { auth } from "../firebase";
-import { API_BASE_URL } from "../api";
+import { API_BASE_URL, apiRequest } from "../api";
 
 import * as faceapi from "@vladmandic/face-api";
 
@@ -90,17 +90,6 @@ function getCameraErrorMessage(cameraError) {
 
 
 /* =========================================================
-   FACE STORAGE
-   ========================================================= */
-
-function getFaceStorageKey(email) {
-  return `chainSentryFace:${email
-    .trim()
-    .toLowerCase()}`;
-}
-
-
-/* =========================================================
    DESCRIPTOR VALIDATION
    ========================================================= */
 
@@ -161,169 +150,55 @@ function averageDescriptors(descriptors) {
 
 
 /* =========================================================
-   SAVE FACE PROFILE
+   ACTIVE LIVENESS CHALLENGE
+
+   The browser measures landmark geometry while a person completes a changing
+   posture sequence. A successful posture sequence is not identity proof on
+   its own: identity is verified by the server-side face-template comparison.
    ========================================================= */
 
-function saveFaceDescriptor(email, descriptor) {
-  if (!isValidFaceDescriptor(descriptor)) {
-    throw new Error(
-      "The captured face profile is invalid."
-    );
-  }
+const LIVENESS_STEPS = [
+  { pose: "straight", instruction: "Look straight at the camera." },
+  { pose: "left", instruction: "Slowly turn your face to the left." },
+  { pose: "right", instruction: "Now slowly turn your face to the right." },
+];
 
-  const key = getFaceStorageKey(email);
-
-  const profile = {
-    version: 1,
-    descriptor: Array.from(descriptor),
-    createdAt: new Date().toISOString(),
-  };
-
-  localStorage.setItem(
-    key,
-    JSON.stringify(profile)
+function pointCenter(points) {
+  const total = points.reduce(
+    (sum, point) => ({ x: sum.x + point.x, y: sum.y + point.y }),
+    { x: 0, y: 0 }
   );
-
-  console.log(
-    "FACE PROFILE SAVED:",
-    key
-  );
-
-  console.log(
-    "FACE DESCRIPTOR LENGTH:",
-    descriptor.length
-  );
+  return { x: total.x / points.length, y: total.y / points.length };
 }
 
+function detectPose(landmarks) {
+  const leftEye = pointCenter(landmarks.getLeftEye());
+  const rightEye = pointCenter(landmarks.getRightEye());
+  const nosePoints = landmarks.getNose();
+  const nose = nosePoints[nosePoints.length - 1];
+  const mouth = pointCenter(landmarks.getMouth());
+  const eyeCenter = { x: (leftEye.x + rightEye.x) / 2, y: (leftEye.y + rightEye.y) / 2 };
+  const eyeDistance = Math.max(1, Math.abs(rightEye.x - leftEye.x));
+  const yaw = (nose.x - eyeCenter.x) / eyeDistance;
+  const pitch = (nose.y - eyeCenter.y) / Math.max(1, Math.abs(mouth.y - eyeCenter.y));
 
-/* =========================================================
-   LOAD FACE PROFILE
-   ========================================================= */
+  if (Math.abs(yaw) <= 0.12 && pitch >= 0.3 && pitch <= 0.72) return "straight";
+  if (yaw > 0.16) return "left";
+  if (yaw < -0.16) return "right";
+  if (pitch < 0.28) return "up";
+  if (pitch > 0.76) return "down";
+  return "unknown";
+}
 
-function loadSavedFaceDescriptor(email) {
-  const key = getFaceStorageKey(email);
-
-  const raw = localStorage.getItem(key);
-
-  if (!raw) {
-    throw new Error(
-      "No face profile is registered for this email. Please register your face first."
-    );
+async function saveFaceDescriptor(descriptor, liveness) {
+  if (!isValidFaceDescriptor(descriptor)) {
+    throw new Error("The captured face profile is invalid.");
   }
 
-  let saved;
-
-  try {
-    saved = JSON.parse(raw);
-  } catch (error) {
-    console.error(
-      "FACE PROFILE JSON ERROR:",
-      error
-    );
-
-    localStorage.removeItem(key);
-
-    throw new Error(
-      "Saved face profile is corrupted. Please register your face again."
-    );
-  }
-
-
-  /* -------------------------------------------------------
-     FORMAT 1
-
-     Direct array:
-     [0.12, -0.23, ...]
-     ------------------------------------------------------- */
-
-  if (isValidFaceDescriptor(saved)) {
-    return new Float32Array(saved);
-  }
-
-
-  /* -------------------------------------------------------
-     FORMAT 2
-
-     {
-       descriptor: [...]
-     }
-     ------------------------------------------------------- */
-
-  if (
-    saved &&
-    isValidFaceDescriptor(saved.descriptor)
-  ) {
-    return new Float32Array(
-      saved.descriptor
-    );
-  }
-
-
-  /* -------------------------------------------------------
-     FORMAT 3
-
-     {
-       descriptors: [
-         [...],
-         [...],
-         [...]
-       ]
-     }
-     ------------------------------------------------------- */
-
-  if (
-    saved &&
-    Array.isArray(saved.descriptors)
-  ) {
-    const validDescriptors =
-      saved.descriptors.filter(
-        isValidFaceDescriptor
-      );
-
-    if (validDescriptors.length > 0) {
-      const averaged =
-        averageDescriptors(
-          validDescriptors
-        );
-
-      if (
-        isValidFaceDescriptor(averaged)
-      ) {
-        return averaged;
-      }
-    }
-  }
-
-
-  /* -------------------------------------------------------
-     FORMAT 4
-
-     {
-       faceDescriptor: [...]
-     }
-     ------------------------------------------------------- */
-
-  if (
-    saved &&
-    isValidFaceDescriptor(
-      saved.faceDescriptor
-    )
-  ) {
-    return new Float32Array(
-      saved.faceDescriptor
-    );
-  }
-
-
-  /*
-   * Invalid old profile.
-   */
-
-  localStorage.removeItem(key);
-
-  throw new Error(
-    "Saved face profile is empty or invalid. Please register your face again."
-  );
+  return apiRequest("/biometrics/face-profile/enroll", {
+    method: "POST",
+    body: JSON.stringify({ descriptor: Array.from(descriptor), liveness }),
+  });
 }
 
 
@@ -342,6 +217,8 @@ export function FaceRecognition({
 
   const cancelledRef = useRef(false);
   const processingRef = useRef(false);
+  const livenessRef = useRef([]);
+  const descriptorRef = useRef([]);
 
   const [cameraReady, setCameraReady] =
     useState(false);
@@ -376,6 +253,9 @@ export function FaceRecognition({
 
     const startCamera = async () => {
       try {
+        livenessRef.current = [];
+        descriptorRef.current = [];
+        setCapturedDescriptors([]);
         setError("");
         setCameraReady(false);
         setStatus(
@@ -447,9 +327,7 @@ export function FaceRecognition({
         setCameraReady(true);
 
         setStatus(
-          mode === "register"
-            ? "Position your face inside the guide."
-            : "Looking for your face..."
+          `Active liveness step 1 of ${LIVENESS_STEPS.length}: ${LIVENESS_STEPS[0].instruction}`
         );
       } catch (cameraError) {
         console.error(
@@ -499,7 +377,6 @@ export function FaceRecognition({
     setStatus("Retrying camera access...");
     setCameraAttempt((attempt) => attempt + 1);
   };
-
 
   /* =======================================================
      REGISTER FACE
@@ -582,6 +459,22 @@ export function FaceRecognition({
           return;
         }
 
+        const livenessStep = LIVENESS_STEPS[livenessRef.current.length];
+        const observedPose = detectPose(detection.landmarks);
+
+        if (!livenessStep || observedPose !== livenessStep.pose) {
+          setStatus(
+            `Active liveness step ${livenessRef.current.length + 1} of ${LIVENESS_STEPS.length}: ${livenessStep?.instruction || "Keep your face in the guide."}`
+          );
+          timer = setTimeout(captureFace, 650);
+          return;
+        }
+
+        livenessRef.current = [
+          ...livenessRef.current,
+          { pose: livenessStep.pose, observedAt: new Date().toISOString() },
+        ];
+
         const descriptor =
           Array.from(
             detection.descriptor
@@ -589,23 +482,21 @@ export function FaceRecognition({
 
         setCapturedDescriptors(
           (previous) => {
-            const updated = [
-              ...previous,
-              descriptor,
-            ];
+            const updated = [...previous, descriptor];
+            descriptorRef.current = updated;
 
             const sampleNumber =
               Math.min(
                 updated.length,
-                3
+                LIVENESS_STEPS.length
               );
 
             setStatus(
-              `Capturing face sample ${sampleNumber} of 3...`
+              `Liveness posture ${sampleNumber} of ${LIVENESS_STEPS.length} accepted.`
             );
 
             if (
-              updated.length >= 3
+              updated.length >= LIVENESS_STEPS.length
             ) {
               processingRef.current = true;
               setProcessing(true);
@@ -616,29 +507,21 @@ export function FaceRecognition({
                     updated
                   );
 
-                saveFaceDescriptor(
-                  email,
-                  averaged
-                );
-
-                setStatus(
-                  "Face registered successfully."
-                );
-
-                setTimeout(() => {
-                  if (
-                    !cancelled &&
-                    !cancelledRef.current
-                  ) {
-                    onSuccess?.({
-                      type: "register",
-                      descriptor:
-                        Array.from(
-                          averaged
-                        ),
-                    });
-                  }
-                }, 700);
+                saveFaceDescriptor(averaged, livenessRef.current)
+                  .then(() => {
+                    setStatus("Face registered securely. Do not close this window.");
+                    setTimeout(() => {
+                      if (!cancelled && !cancelledRef.current) {
+                        onSuccess?.({ type: "register" });
+                      }
+                    }, 700);
+                  })
+                  .catch((registrationError) => {
+                    console.error("FACE REGISTRATION ERROR:", registrationError);
+                    processingRef.current = false;
+                    setProcessing(false);
+                    setError(registrationError?.message || "Face registration failed.");
+                  });
               } catch (registrationError) {
                 console.error(
                   "FACE REGISTRATION ERROR:",
@@ -709,7 +592,6 @@ export function FaceRecognition({
     mode,
     cameraReady,
     modelsReady,
-    email,
     onSuccess,
   ]);
 
@@ -755,27 +637,8 @@ export function FaceRecognition({
       }
 
       try {
-        /*
-         * Load and validate the stored face profile.
-         */
-
-        const savedDescriptor =
-          loadSavedFaceDescriptor(
-            email
-          );
-
-        if (
-          !isValidFaceDescriptor(
-            savedDescriptor
-          )
-        ) {
-          throw new Error(
-            "Saved face profile is invalid. Please register your face again."
-          );
-        }
-
         setStatus(
-          "Looking for your face..."
+          `Active liveness step ${livenessRef.current.length + 1} of ${LIVENESS_STEPS.length}: ${LIVENESS_STEPS[livenessRef.current.length]?.instruction || "Verifying secure face match…"}`
         );
 
         const detection =
@@ -825,70 +688,54 @@ export function FaceRecognition({
           return;
         }
 
-        /*
-         * Compare saved descriptor with
-         * the live camera descriptor.
-         */
+        const livenessStep = LIVENESS_STEPS[livenessRef.current.length];
+        const observedPose = detectPose(detection.landmarks);
 
-        const distance =
-          faceapi.euclideanDistance(
-            savedDescriptor,
-            detection.descriptor
-          );
-
-        console.log(
-          "FACE MATCH DISTANCE:",
-          distance
-        );
-
-        /*
-         * Lower distance = stronger match.
-         *
-         * 0.50 is a reasonable starting point.
-         */
-
-        if (distance > 0.5) {
+        if (!livenessStep || observedPose !== livenessStep.pose) {
           setStatus(
-            "Face does not match. Look directly at the camera."
+            `Active liveness step ${livenessRef.current.length + 1} of ${LIVENESS_STEPS.length}: ${livenessStep?.instruction || "Keep your face in the guide."}`
           );
-
-          timer = setTimeout(
-            autoVerify,
-            800
-          );
-
+          timer = setTimeout(autoVerify, 650);
           return;
         }
 
-        /*
-         * FACE VERIFIED
-         */
+        livenessRef.current = [
+          ...livenessRef.current,
+          { pose: livenessStep.pose, observedAt: new Date().toISOString() },
+        ];
+        descriptorRef.current = [...descriptorRef.current, Array.from(detection.descriptor)];
+
+        if (livenessRef.current.length < LIVENESS_STEPS.length) {
+          const nextStep = LIVENESS_STEPS[livenessRef.current.length];
+          setStatus(
+            `Liveness posture accepted. Next: ${nextStep.instruction}`
+          );
+          timer = setTimeout(autoVerify, 650);
+          return;
+        }
 
         processingRef.current = true;
-
         setProcessing(true);
+        setStatus("Comparing your live face with the protected account template…");
 
-        setStatus(
-          "Face verified successfully."
-        );
+        const averaged = averageDescriptors(descriptorRef.current);
+        const verification = await apiRequest("/biometrics/face-profile/verify", {
+          method: "POST",
+          body: JSON.stringify({
+            descriptor: Array.from(averaged),
+            liveness: livenessRef.current,
+          }),
+        });
 
-        console.log(
-          "FACE LOGIN SUCCESSFUL"
-        );
+        if (!verification?.verified) {
+          throw new Error("Face verification did not match this account.");
+        }
 
-        await new Promise(
-          (resolve) =>
-            setTimeout(resolve, 600)
-        );
+        setStatus("Face verified successfully.");
+        await new Promise((resolve) => setTimeout(resolve, 600));
 
-        if (
-          !cancelled &&
-          !cancelledRef.current
-        ) {
-          onSuccess?.({
-            type: "login",
-            distance,
-          });
+        if (!cancelled && !cancelledRef.current) {
+          onSuccess?.({ type: "login" });
         }
       } catch (verificationError) {
         console.error(
@@ -904,14 +751,7 @@ export function FaceRecognition({
          * continuously throw the same error.
          */
 
-        if (
-          verificationError?.message?.includes(
-            "No face profile"
-          ) ||
-          verificationError?.message?.includes(
-            "Saved face profile"
-          )
-        ) {
+        if (verificationError?.message?.includes("No face profile")) {
           setError(
             verificationError.message
           );
@@ -948,7 +788,6 @@ export function FaceRecognition({
     mode,
     cameraReady,
     modelsReady,
-    email,
     onSuccess,
   ]);
 
@@ -1032,9 +871,7 @@ export function FaceRecognition({
             <div className="face-guide-corner bottom-right" />
 
             <div className="face-guide-text">
-              {mode === "register"
-                ? "Keep your face centered"
-                : "Look directly at the camera"}
+              {LIVENESS_STEPS[livenessRef.current.length]?.instruction || "Secure face comparison in progress"}
             </div>
 
           </div>
@@ -1096,7 +933,7 @@ export function FaceRecognition({
         <div className="face-auth-security">
           <span className="security-dot" />
 
-          Face data is processed locally on this device.
+          Live face data is processed for this challenge; the protected account template is never shown in this browser.
         </div>
 
       </div>
@@ -1139,11 +976,6 @@ export default function Login() {
      ======================================================= */
 
   const finishLogin = () => {
-    localStorage.setItem(
-      "authenticated",
-      "true"
-    );
-
     navigate("/dashboard");
   };
 
@@ -1170,6 +1002,11 @@ export default function Login() {
       try {
         setHelloLoading(true);
 
+        const firebaseToken = await auth.currentUser?.getIdToken();
+        if (!firebaseToken) {
+          throw new Error("Your secure Firebase session is unavailable.");
+        }
+
         setBiometricStep(
           "windows-hello"
         );
@@ -1192,6 +1029,7 @@ export default function Login() {
               headers: {
                 "Content-Type":
                   "application/json",
+                Authorization: `Bearer ${firebaseToken}`,
               },
 
               body: JSON.stringify({
@@ -1247,6 +1085,7 @@ export default function Login() {
               headers: {
                 "Content-Type":
                   "application/json",
+                Authorization: `Bearer ${firebaseToken}`,
               },
 
               body: JSON.stringify({
@@ -1397,22 +1236,13 @@ export default function Login() {
 
 
       /* -----------------------------------------------------
-         WINDOWS HELLO
-         ----------------------------------------------------- */
-
-      const helloVerified =
-        await handleWindowsHelloLogin();
-
-
-      if (helloVerified) {
-        console.log(
-          "Windows Hello verified."
-        );
-      }
-
-
-      /* -----------------------------------------------------
          FACE VERIFICATION
+
+         Face verification is the required second step after a
+         password sign-in. Previously a successful Windows Hello
+         response navigated straight to the dashboard, which meant
+         the face-recognition screen never appeared for users with a
+         registered Windows Hello credential.
          ----------------------------------------------------- */
 
       console.log(
@@ -1552,10 +1382,6 @@ export default function Login() {
           signOutError
         );
       }
-
-      localStorage.removeItem(
-        "authenticated"
-      );
 
       setError(
         "Biometric verification was cancelled. Please sign in again."
