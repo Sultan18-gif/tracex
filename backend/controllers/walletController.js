@@ -1,4 +1,4 @@
-const { db } = require("../firebase");
+const { db } = global.__tracexFirebase || {};
 const { getWalletTransactions } = require("../services/blockchain/transactionService");
 
 /*

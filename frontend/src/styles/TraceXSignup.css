@@ -1,0 +1,1319 @@
+/* =========================================================
+   TRACEX SIGNUP — MATCHED TO LOGIN PAGE
+   Replace the complete contents of TraceXSignup.css with this.
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Rajdhani:wght@400;500;600;700&display=swap');
+.tx-signup-page {
+  --tx-bg: #030914;
+  --tx-panel: rgba(10, 20, 36, 0.94);
+  --tx-panel-soft: #0b1729;
+  --tx-border: rgba(66, 139, 205, 0.28);
+  --tx-blue: #0878ed;
+  --tx-cyan: #35c9f2;
+  --tx-text: #edf3ff;
+  --tx-muted: #8292aa;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  padding: 0 clamp(28px, 7.4vw, 122px);
+  color: var(--tx-text);
+  background:
+    radial-gradient(ellipse at 2% 32%, rgba(0, 74, 190, .28), transparent 34%),
+    radial-gradient(ellipse at 100% 82%, rgba(0, 171, 204, .18), transparent 31%),
+    #030914;
+  font-family: inherit;
+}
+.tx-signup-page *,
+.tx-signup-page *::before,
+.tx-signup-page *::after { box-sizing: border-box; }
+
+.tx-signup-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: .19;
+  background-image:
+    linear-gradient(rgba(93, 139, 193, .075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(93, 139, 193, .075) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.65) 65%, transparent 100%);
+}
+.tx-signup-glow {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(105px);
+  opacity: .2;
+}
+.tx-signup-glow-one {
+  width: 420px; height: 420px; left: -230px; top: 13%;
+  background: #0756d8;
+}
+.tx-signup-glow-two {
+  width: 390px; height: 390px; right: -220px; bottom: -90px;
+  background: #00a6c7;
+}
+.tx-signup-shell {
+  width: min(1400px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Brand */
+.tx-signup-brand {
+  min-height: 105px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: relative;
+  flex-shrink: 0;
+}
+.tx-signup-brand-mark {
+  width: 43px; height: 43px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(42, 185, 235, .55);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(8, 94, 155, .2), rgba(5, 14, 29, .7));
+  box-shadow: 0 0 22px rgba(0, 130, 220, .12), inset 0 0 16px rgba(36, 177, 231, .08);
+  font-size: 14px; font-weight: 800; letter-spacing: -1px;
+}
+.tx-signup-brand-mark span:last-child { color: var(--tx-cyan); }
+.tx-signup-brand-copy h1 {
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+.tx-signup-brand-copy h1 span { color: var(--tx-cyan); }
+.tx-signup-brand-copy p {
+  margin: 6px 0 0;
+  color: #91a8c4;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.tx-signup-system-status {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 9px;
+  color: #8ea8c6;
+  font-size: 8px; font-weight: 700; letter-spacing: 1.6px;
+}
+.tx-status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #36ddb3;
+  box-shadow: 0 0 12px rgba(54, 221, 179, .8);
+}
+
+/* Main two-column composition */
+.tx-signup-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
+  align-items: center;
+  gap: clamp(55px, 8vw, 130px);
+  padding: 12px 0 30px;
+}
+.tx-signup-intro { min-width: 0; max-width: 720px; }
+.tx-signup-eyebrow {
+  display: flex; align-items: center; gap: 13px;
+  margin-bottom: 28px;
+  color: var(--tx-cyan);
+  font-size: 9px; font-weight: 800; letter-spacing: 2px;
+}
+.tx-signup-eyebrow > span {
+  display: inline-block; width: 25px; height: 2px;
+  background: #27c7f1;
+  box-shadow: 0 0 10px rgba(39, 199, 241, .6);
+}
+.tx-signup-intro h2 {
+  max-width: 720px;
+  margin: 0;
+  color: #f1f4ff;
+  font-size: clamp(46px, 5.2vw, 78px);
+  line-height: 1.13;
+  font-weight: 300;
+  letter-spacing: -3.8px;
+}
+.tx-signup-intro h2 span {
+  display: block;
+  color: #36c9f1;
+}
+.tx-signup-intro-description {
+  max-width: 590px;
+  margin: 25px 0 0;
+  color: #91a2bb;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* Subtle network visual */
+.tx-signup-visual {
+  position: relative;
+  width: min(390px, 90%);
+  height: 180px;
+  margin: 18px 0 0 70px;
+  display: flex; align-items: center; justify-content: center;
+}
+.tx-orbit {
+  position: absolute;
+  width: 280px; height: 110px;
+  border: 1px solid rgba(32, 153, 221, .22);
+  border-radius: 50%;
+}
+.tx-orbit-one { transform: rotate(-22deg); }
+.tx-orbit-two { transform: rotate(32deg); width: 235px; height: 145px; }
+.tx-orbit-three { transform: rotate(90deg); width: 155px; height: 210px; opacity: .55; }
+.tx-visual-core {
+  width: 95px; height: 95px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(45, 190, 239, .58);
+  box-shadow: 0 0 28px rgba(0, 142, 230, .17), inset 0 0 24px rgba(0, 142, 230, .1);
+  background: rgba(3, 17, 34, .75);
+}
+.tx-visual-core-inner.tx-network-logo {
+  width: 70px; height: 70px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+}
+.tx-central-logo { display: block; width: 60px; height: 60px; object-fit: contain; }
+.tx-visual-node {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  background: #36c9f1; box-shadow: 0 0 14px rgba(54, 201, 241, .9);
+}
+.node-one { top: 12px; left: 95px; }
+.node-two { top: 48px; right: 25px; }
+.node-three { bottom: 13px; left: 120px; }
+.node-four { bottom: 34px; right: 72px; }
+.tx-visual-label {
+  position: absolute; color: #7799b7;
+  font-size: 8px; font-weight: 800; letter-spacing: 1.2px;
+}
+.label-one { top: 20px; left: 5px; }
+.label-two { bottom: 15px; right: 0; }
+.tx-signup-benefits {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 24px; max-width: 650px; margin-top: 5px;
+}
+.tx-signup-benefits > div { display: flex; align-items: center; gap: 12px; }
+.tx-benefit-icon {
+  width: 35px; height: 35px; flex: 0 0 35px;
+  display: grid; place-items: center;
+  border: 1px solid rgba(42, 174, 223, .35);
+  border-radius: 9px; color: #39c9f1;
+  background: rgba(8, 54, 88, .22);
+  font-size: 9px; font-weight: 800;
+}
+.tx-signup-benefits strong {
+  display: block; color: #dbe7f7; font-size: 10px; font-weight: 700;
+}
+.tx-signup-benefits small {
+  display: block; margin-top: 4px; color: #8295ad; font-size: 9px;
+}
+
+/* Signup card */
+.tx-signup-card {
+  width: 100%;
+  padding: 34px 31px 25px;
+  border: 1px solid rgba(73, 130, 190, .34);
+  border-radius: 4px;
+  background: linear-gradient(155deg, rgba(13, 27, 48, .97), rgba(5, 13, 26, .98));
+  box-shadow: 0 20px 65px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(99, 172, 229, .08);
+  position: relative;
+}
+.tx-signup-card::before {
+  content: ""; position: absolute; top: -1px; left: 12%; right: 12%; height: 2px;
+  background: linear-gradient(90deg, transparent, #087fe9, #36d3f4, transparent);
+  box-shadow: 0 0 16px rgba(27, 164, 242, .45);
+}
+.tx-signup-card-top { display: flex; justify-content: space-between; gap: 12px; }
+.tx-signup-card-label {
+  margin-bottom: 13px; color: var(--tx-cyan);
+  font-size: 8px; font-weight: 800; letter-spacing: 2px;
+}
+.tx-signup-card-top h2 {
+  margin: 0; color: #f1f5ff;
+  font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -1px;
+}
+.tx-signup-card-top p {
+  margin: 10px 0 0; color: #8b9bb2; font-size: 10px; line-height: 1.6;
+}
+.tx-account-created-tag {
+  height: 25px; display: flex; align-items: center; gap: 6px;
+  color: #58dfb5; font-size: 8px; font-weight: 800; letter-spacing: 1px;
+}
+.tx-account-created-tag span {
+  width: 6px; height: 6px; border-radius: 50%; background: #45dcb2;
+}
+
+/* Progress */
+.tx-signup-progress {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 26px 0 27px; gap: 8px;
+}
+.tx-signup-progress > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tx-signup-progress > div > span {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  display: grid; place-items: center; border: 1px solid rgba(120, 154, 190, .35);
+  border-radius: 50%; color: #9aacc3; font-size: 9px;
+}
+.tx-signup-progress small { color: #8b9db5; font-size: 8px; white-space: nowrap; }
+.tx-signup-progress > div.active > span,
+.tx-signup-progress > div.completed > span {
+  color: #061326; background: #39c8f0; border-color: #39c8f0;
+  box-shadow: 0 0 13px rgba(57, 200, 240, .22);
+}
+.tx-signup-progress > div.active small,
+.tx-signup-progress > div.completed small { color: #d9e8f9; }
+.tx-signup-progress i {
+  height: 1px; flex: 1; min-width: 12px; background: rgba(119, 151, 184, .23);
+}
+.tx-signup-progress i.completed { background: #29aee5; }
+
+/* Form */
+.tx-form-section-title {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 22px; color: #a9b9cb;
+  font-size: 8px; font-weight: 800; letter-spacing: 1.6px;
+}
+.tx-form-section-title span { color: var(--tx-cyan); }
+.tx-signup-field { margin-bottom: 16px; }
+.tx-signup-field label {
+  display: block; margin-bottom: 8px; color: #c3cede;
+  font-size: 9px; font-weight: 700;
+}
+.tx-input-container { position: relative; }
+.tx-input-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: #1c9ed4; font-size: 13px; pointer-events: none;
+}
+.tx-input-container input {
+  display: block; width: 100%; height: 43px;
+  padding: 0 13px 0 39px;
+  border: 1px solid rgba(112, 153, 194, .22);
+  border-radius: 4px; outline: none;
+  color: #111b2a; background: #e8f0ff;
+  font-family: inherit; font-size: 11px;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.tx-input-container input::placeholder { color: #78869a; opacity: 1; }
+.tx-input-container input:focus {
+  border-color: #168ce9;
+  box-shadow: 0 0 0 3px rgba(22, 140, 233, .15), 0 0 17px rgba(22, 140, 233, .1);
+  background: #f3f7ff;
+}
+.tx-input-container input:disabled { opacity: .65; cursor: not-allowed; }
+.tx-field-hint { display: block; margin-top: 7px; color: #7f91a8; font-size: 8px; }
+.tx-create-account-btn {
+  width: 100%; min-height: 43px; margin-top: 3px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  border: 1px solid #147ce5; border-radius: 4px;
+  color: #fff; background: linear-gradient(100deg, #0758d7, #078fdb);
+  box-shadow: 0 7px 20px rgba(0, 105, 224, .2);
+  font-family: inherit; font-size: 10px; font-weight: 800;
+  cursor: pointer; transition: transform .2s, filter .2s, box-shadow .2s;
+}
+.tx-create-account-btn:hover:not(:disabled) {
+  transform: translateY(-1px); filter: brightness(1.12);
+  box-shadow: 0 9px 24px rgba(0, 119, 238, .32);
+}
+.tx-create-account-btn:disabled { opacity: .6; cursor: wait; }
+.tx-create-account-btn > span:last-child { font-size: 16px; }
+.tx-button-spinner {
+  width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.35);
+  border-top-color: #fff; border-radius: 50%; animation: tx-spin .7s linear infinite;
+}
+@keyframes tx-spin { to { transform: rotate(360deg); } }
+
+/* Status and biometric security */
+.tx-account-confirmation {
+  display: flex; align-items: center; gap: 12px; padding: 13px;
+  margin: 17px 0; border: 1px solid rgba(56, 211, 164, .28);
+  border-radius: 5px; background: rgba(26, 145, 112, .08);
+}
+.tx-confirmation-check {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 50%; color: #05271f; background: #48dcb1; font-weight: 900;
+}
+.tx-account-confirmation strong, .tx-account-confirmation span { display: block; }
+.tx-account-confirmation strong { color: #dffbf2; font-size: 10px; }
+.tx-account-confirmation span { margin-top: 4px; color: #8fa9a8; font-size: 9px; }
+.tx-signup-message {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin: 13px 0; padding: 10px 12px; border-radius: 4px;
+  font-size: 9px; line-height: 1.6;
+}
+.tx-signup-message > span { font-weight: 900; }
+.tx-signup-message.error { color: #ffb5b5; border: 1px solid rgba(240, 91, 91, .28); background: rgba(165, 38, 48, .12); }
+.tx-signup-message.success { color: #9be8cb; border: 1px solid rgba(54, 213, 164, .25); background: rgba(28, 139, 103, .1); }
+.tx-biometric-section {
+  margin-top: 22px; padding-top: 22px;
+  border-top: 1px solid rgba(110, 145, 183, .18);
+}
+.tx-biometric-heading {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;
+}
+.tx-section-number { color: var(--tx-cyan); font-size: 8px; font-weight: 800; letter-spacing: 1.5px; }
+.tx-biometric-heading h3 { margin: 7px 0 0; color: #e5edfa; font-size: 14px; font-weight: 600; }
+.tx-biometric-heading p { margin: 5px 0 0; color: #8496ad; font-size: 9px; }
+.tx-biometric-shield {
+  width: 39px; height: 39px; display: grid; place-items: center;
+  border: 1px solid rgba(43, 160, 220, .3); border-radius: 10px;
+  color: #36c8ee; background: rgba(8, 89, 139, .13);
+}
+.tx-biometric-option {
+  width: 100%; min-height: 65px; margin-top: 9px; padding: 10px 12px;
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  border: 1px solid rgba(112, 153, 194, .2); border-radius: 5px;
+  color: inherit; background: rgba(7, 19, 35, .58);
+  cursor: pointer; transition: border-color .2s, background .2s, transform .2s;
+}
+.tx-biometric-option:hover:not(:disabled) {
+  border-color: rgba(35, 166, 230, .65); background: rgba(12, 48, 76, .45);
+  transform: translateY(-1px);
+}
+.tx-biometric-option:disabled { cursor: default; }
+.tx-biometric-option.registered { border-color: rgba(58, 213, 165, .35); background: rgba(24, 113, 88, .1); }
+.tx-biometric-icon {
+  width: 39px; height: 39px; flex: 0 0 39px; display: grid; place-items: center;
+  border: 1px solid rgba(30, 157, 213, .28); border-radius: 9px;
+  color: #27c5ec; background: rgba(4, 82, 128, .17);
+}
+.tx-biometric-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tx-biometric-copy { min-width: 0; flex: 1; }
+.tx-biometric-copy strong { display: block; color: #dce8f8; font-size: 9px; font-weight: 700; }
+.tx-biometric-copy small { display: block; margin-top: 5px; color: #8296ad; font-size: 8px; line-height: 1.4; }
+.tx-biometric-action { color: #36c9f1; font-size: 17px; }
+.tx-biometric-option.registered .tx-biometric-action { color: #4cdbad; }
+.tx-complete-registration-btn {
+  width: 100%; min-height: 42px; margin-top: 13px; padding: 0 13px;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px solid #147ce5; border-radius: 4px; color: white;
+  background: linear-gradient(100deg, #0758d7, #078fdb);
+  font-family: inherit; font-size: 9px; font-weight: 800; cursor: pointer;
+}
+.tx-complete-registration-btn:disabled { opacity: .38; cursor: not-allowed; filter: grayscale(.3); }
+.tx-complete-arrow { margin-left: auto; font-size: 15px; }
+.tx-biometric-note { margin: 9px 0 0; color: #71849d; font-size: 8px; line-height: 1.5; }
+.tx-signup-signin {
+  display: flex; justify-content: center; align-items: center; gap: 5px;
+  margin-top: 20px; color: #899bb2; font-size: 9px;
+}
+.tx-signup-signin button {
+  padding: 0; border: 0; color: #42b9f0; background: none;
+  font: inherit; font-weight: 800; cursor: pointer;
+}
+.tx-signup-signin button:hover { color: #8bdcff; text-decoration: underline; }
+.tx-signup-security {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 17px; padding: 11px 9px;
+  border: 1px solid rgba(75, 129, 180, .2); border-radius: 5px;
+  color: #91a5bf; background: rgba(11, 29, 49, .52);
+  font-size: 8px;
+}
+.tx-security-lock { color: #f6b84f; }
+
+/* Footer */
+.tx-signup-footer {
+  min-height: 54px; display: flex; align-items: center; justify-content: space-between;
+  gap: 15px; border-top: 1px solid rgba(102, 141, 184, .16);
+  color: #8296af; font-size: 8px; letter-spacing: .4px;
+}
+.tx-signup-footer span:first-child { color: #c5d6eb; font-weight: 700; }
+
+/* Responsive */
+@media (min-width: 1500px) {
+  .tx-signup-layout { grid-template-columns: minmax(0, 1fr) 430px; }
+}
+@media (max-width: 1100px) {
+  .tx-signup-page { padding-left: 5%; padding-right: 5%; }
+  .tx-signup-layout { gap: 42px; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px); }
+  .tx-signup-intro h2 { font-size: clamp(43px, 5.4vw, 62px); letter-spacing: -2.8px; }
+  .tx-signup-visual { margin-left: 15px; }
+}
+@media (max-width: 850px) {
+  .tx-signup-page { overflow: auto; padding: 0 24px; }
+  .tx-signup-shell { min-height: 100vh; }
+  .tx-signup-brand { min-height: 82px; }
+  .tx-signup-layout {
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 28px; padding: 25px 0;
+    width: min(560px, 100%); margin: 0 auto;
+  }
+  .tx-signup-intro { order: 2; text-align: center; }
+  .tx-signup-eyebrow { justify-content: center; margin-bottom: 17px; }
+  .tx-signup-intro h2 { max-width: 600px; margin: 0 auto; font-size: clamp(36px, 7vw, 54px); letter-spacing: -2px; }
+  .tx-signup-intro-description { margin: 15px auto 0; font-size: 12px; }
+  .tx-signup-visual, .tx-signup-benefits { display: none; }
+  .tx-signup-card { order: 1; padding: 29px 26px 23px; }
+  .tx-signup-footer { flex-wrap: wrap; justify-content: center; padding: 15px 0; text-align: center; }
+}
+@media (max-width: 520px) {
+  .tx-signup-page { padding: 0 14px; }
+  .tx-signup-brand { min-height: 72px; }
+  .tx-signup-brand-mark { width: 38px; height: 38px; }
+  .tx-signup-brand-copy h1 { font-size: 18px; }
+  .tx-signup-brand-copy p { font-size: 7px; letter-spacing: 1.2px; }
+  .tx-signup-system-status { font-size: 7px; letter-spacing: .8px; gap: 6px; }
+  .tx-signup-card { padding: 24px 17px 20px; }
+  .tx-signup-card-top h2 { font-size: 23px; }
+  .tx-signup-progress { gap: 5px; margin: 22px 0; }
+  .tx-signup-progress > div { gap: 5px; }
+  .tx-signup-progress small { font-size: 7px; }
+  .tx-signup-progress > div > span { width: 22px; height: 22px; flex-basis: 22px; }
+  .tx-biometric-heading h3 { font-size: 13px; }
+  .tx-biometric-option { padding: 9px; gap: 9px; }
+  .tx-biometric-copy strong { font-size: 8px; }
+  .tx-biometric-copy small { font-size: 7px; }
+  .tx-signup-footer { gap: 8px 15px; font-size: 7px; }
+}
+@media (max-width: 360px) {
+  .tx-signup-page { padding: 0 10px; }
+  .tx-signup-system-status { display: none; }
+  .tx-signup-card { padding: 21px 13px; }
+  .tx-signup-progress small { font-size: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-signup-page *, .tx-signup-page *::before, .tx-signup-page *::after {
+    animation-duration: .01ms !important; transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* =========================================================
+   LEFT PANEL REFINEMENT — CLEANER NETWORK VISUAL + FEATURES
+   ========================================================= */
+
+/* Keep the illustration compact and balanced */
+.tx-signup-visual {
+  width: min(340px, 88%);
+  height: 150px;
+  margin: 22px auto 18px;
+  transform: translateX(-2%);
+}
+
+.tx-orbit {
+  width: 238px;
+  height: 91px;
+  border-color: rgba(37, 143, 209, 0.19);
+}
+
+.tx-orbit-one {
+  transform: rotate(-23deg);
+}
+
+.tx-orbit-two {
+  width: 205px;
+  height: 112px;
+  transform: rotate(31deg);
+}
+
+.tx-orbit-three {
+  width: 125px;
+  height: 172px;
+  transform: rotate(90deg);
+  opacity: 0.38;
+}
+
+.tx-visual-core {
+  width: 82px;
+  height: 82px;
+  border-color: rgba(43, 183, 231, 0.58);
+  box-shadow:
+    0 0 22px rgba(0, 142, 230, 0.15),
+    inset 0 0 20px rgba(0, 142, 230, 0.09);
+}
+
+.tx-visual-core-inner.tx-network-logo {
+  width: 62px;
+  height: 62px;
+}
+
+.tx-central-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.tx-visual-node {
+  width: 7px;
+  height: 7px;
+}
+
+.node-one { top: 12px; left: 70px; }
+.node-two { top: 35px; right: 30px; }
+.node-three { bottom: 13px; left: 91px; }
+.node-four { bottom: 28px; right: 67px; }
+
+.tx-visual-label {
+  font-size: 7px;
+  letter-spacing: 1.05px;
+  color: #789bbd;
+}
+
+.label-one {
+  top: 30px;
+  left: -2px;
+}
+
+.label-two {
+  right: -8px;
+  bottom: 29px;
+}
+
+/* Present all three benefits as a consistent, aligned list */
+.tx-signup-benefits {
+  width: min(560px, 100%);
+  max-width: 560px;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.tx-signup-benefits > div {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 7px 11px;
+  border: 1px solid rgba(71, 128, 180, 0.16);
+  border-radius: 6px;
+  background: linear-gradient(
+    100deg,
+    rgba(9, 29, 51, 0.62),
+    rgba(5, 17, 32, 0.28)
+  );
+  transition: border-color 0.2s ease, background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tx-signup-benefits > div:hover {
+  border-color: rgba(45, 174, 226, 0.38);
+  background: rgba(8, 37, 62, 0.58);
+  transform: translateX(3px);
+}
+
+.tx-benefit-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 8px;
+  border-color: rgba(42, 174, 223, 0.38);
+  background: rgba(5, 69, 109, 0.2);
+  color: #43c9f1;
+  font-size: 9px;
+}
+
+.tx-signup-benefits strong {
+  color: #e0eafa;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.tx-signup-benefits small {
+  margin-top: 3px;
+  color: #879bb5;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+/* Smaller desktop heights: avoid crowding the signup card */
+@media (min-width: 851px) and (max-height: 820px) {
+  .tx-signup-visual {
+    height: 132px;
+    margin-top: 13px;
+    margin-bottom: 10px;
+  }
+
+  .tx-signup-benefits {
+    gap: 7px;
+    margin-top: 4px;
+  }
+
+  .tx-signup-benefits > div {
+    min-height: 43px;
+  }
+}
+
+/* Tablet/mobile: keep the left panel simple and uncluttered */
+@media (max-width: 850px) {
+  .tx-signup-visual {
+    display: none;
+  }
+
+  .tx-signup-benefits {
+    display: none;
+  }
+}
+
+
+
+/* =========================================================
+   TRACEX NETWORK ANIMATION — PREMIUM / REFINED
+   Uses the existing Signup.jsx class names. No JS required.
+   ========================================================= */
+
+.tx-signup-visual {
+  position: relative;
+  isolation: isolate;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  animation: tx-visual-hover 7s ease-in-out infinite;
+}
+
+/* Orbit paths */
+.tx-orbit {
+  position: absolute;
+  transform-origin: center;
+  border-color: rgba(26, 151, 219, .24);
+  will-change: transform, opacity;
+}
+
+.tx-orbit-one {
+  animation: tx-orbit-a 26s linear infinite;
+}
+.tx-orbit-two {
+  animation: tx-orbit-b 34s linear infinite;
+}
+.tx-orbit-three {
+  animation: tx-orbit-c 42s linear infinite;
+}
+
+/* Small satellite points travel with each orbit */
+.tx-orbit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #48d8ff;
+  box-shadow: 0 0 9px 2px rgba(38, 190, 255, .45);
+  transform: translateY(-50%);
+}
+.tx-orbit-two::after {
+  width: 5px;
+  height: 5px;
+  background: #79e7ff;
+  box-shadow: 0 0 8px rgba(67, 203, 255, .55);
+}
+.tx-orbit-three::after {
+  width: 4px;
+  height: 4px;
+  background: #159bdc;
+  box-shadow: 0 0 8px rgba(21, 155, 220, .5);
+}
+
+@keyframes tx-orbit-a {
+  from { transform: rotate(-23deg); }
+  to   { transform: rotate(337deg); }
+}
+@keyframes tx-orbit-b {
+  from { transform: rotate(31deg); }
+  to   { transform: rotate(-329deg); }
+}
+@keyframes tx-orbit-c {
+  from { transform: rotate(90deg); }
+  to   { transform: rotate(450deg); }
+}
+@keyframes tx-visual-hover {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+/* Central emblem */
+.tx-visual-core {
+  position: relative;
+  z-index: 3;
+  border-color: rgba(43, 195, 245, .72);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(12, 72, 110, .32), rgba(3, 15, 31, .96) 72%);
+  box-shadow:
+    0 0 0 7px rgba(20, 144, 207, .045),
+    0 0 24px rgba(0, 159, 231, .2),
+    inset 0 0 20px rgba(19, 147, 208, .12);
+  animation: tx-core-breathe 4.8s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+/* Rotating highlight around the central ring */
+.tx-visual-core::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-top-color: rgba(91, 225, 255, .85);
+  border-right-color: rgba(40, 164, 225, .24);
+  animation: tx-core-ring 7s linear infinite;
+  pointer-events: none;
+}
+.tx-visual-core::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border: 1px solid rgba(36, 168, 222, .16);
+  border-radius: 50%;
+  animation: tx-core-halo 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tx-visual-core-inner.tx-network-logo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  animation: tx-logo-lift 5s ease-in-out infinite;
+}
+.tx-central-logo {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(56, 202, 255, .2));
+  animation: tx-symbol-light 4s ease-in-out infinite;
+}
+
+@keyframes tx-core-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 7px rgba(20, 144, 207, .045),
+      0 0 22px rgba(0, 159, 231, .16),
+      inset 0 0 18px rgba(19, 147, 208, .1);
+  }
+  50% {
+    transform: scale(1.035);
+    box-shadow:
+      0 0 0 10px rgba(20, 144, 207, .06),
+      0 0 34px rgba(0, 177, 245, .27),
+      inset 0 0 25px rgba(19, 147, 208, .17);
+  }
+}
+@keyframes tx-core-ring {
+  to { transform: rotate(360deg); }
+}
+@keyframes tx-core-halo {
+  0%, 100% { transform: scale(.97); opacity: .28; }
+  50% { transform: scale(1.07); opacity: .72; }
+}
+@keyframes tx-logo-lift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes tx-symbol-light {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(56, 202, 255, .15)); }
+  50% { filter: drop-shadow(0 0 9px rgba(56, 202, 255, .42)); }
+}
+
+/* Fixed network nodes pulse independently */
+.tx-visual-node {
+  z-index: 4;
+  animation: tx-node-breathe 3.6s ease-in-out infinite;
+  will-change: transform, opacity, box-shadow;
+}
+.node-one { animation-delay: 0s; }
+.node-two { animation-delay: .9s; }
+.node-three { animation-delay: 1.8s; }
+.node-four { animation-delay: 2.7s; }
+
+@keyframes tx-node-breathe {
+  0%, 100% {
+    opacity: .62;
+    transform: scale(.82);
+    box-shadow: 0 0 7px rgba(54, 201, 241, .42);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+    box-shadow: 0 0 16px rgba(54, 201, 241, .9);
+  }
+}
+
+/* Labels remain crisp and only softly brighten */
+.tx-visual-label {
+  z-index: 5;
+  animation: tx-label-breathe 5s ease-in-out infinite;
+}
+.label-two { animation-delay: 1.4s; }
+
+@keyframes tx-label-breathe {
+  0%, 100% { opacity: .68; }
+  50% { opacity: 1; }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .tx-signup-visual,
+  .tx-orbit,
+  .tx-orbit::after,
+  .tx-visual-core,
+  .tx-visual-core::before,
+  .tx-visual-core::after,
+  .tx-visual-core-inner.tx-network-logo,
+  .tx-central-logo,
+  .tx-visual-node,
+  .tx-visual-label {
+    animation: none !important;
+    translate: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   FINAL HEADER BRAND + LEFT CONTENT POSITION REFINEMENT
+   ========================================================= */
+
+/* Use the TraceX symbol inside the small header badge */
+.tx-signup-brand-mark {
+  overflow: hidden;
+  padding: 6px;
+}
+
+.tx-signup-brand-symbol {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(43, 198, 241, .25));
+}
+
+/* Raise the left information panel slightly for better balance */
+@media (min-width: 851px) {
+  .tx-signup-intro {
+    transform: translateY(-42px);
+  }
+}
+
+@media (min-width: 851px) and (max-height: 800px) {
+  .tx-signup-intro {
+    transform: translateY(-24px);
+  }
+}
+
+@media (max-width: 850px) {
+  .tx-signup-intro {
+    transform: none;
+  }
+}
+/* =========================================================
+   TRACEX SIGNUP — REDUCE EMPTY SPACE ABOVE LEFT INTRO
+   Append this patch at the bottom of TraceXSignup.css.
+   ========================================================= */
+
+@media (min-width: 851px) {
+  .tx-signup-brand {
+    min-height: 78px;
+  }
+
+  .tx-signup-layout {
+    padding-top: 0;
+    padding-bottom: 18px;
+  }
+
+  .tx-signup-intro {
+    transform: translateY(-88px);
+  }
+}
+
+@media (min-width: 851px) and (max-height: 800px) {
+  .tx-signup-intro {
+    transform: translateY(-58px);
+  }
+}
+
+@media (max-width: 850px) {
+  .tx-signup-brand {
+    min-height: 72px;
+  }
+
+  .tx-signup-layout {
+    padding-top: 18px;
+  }
+
+  .tx-signup-intro {
+    transform: none;
+  }
+}
+/* =========================================================
+   TRACEX SIGNUP — LOGIN-MATCHED TYPOGRAPHY
+   Append this block at the VERY BOTTOM of TraceXSignup.css.
+   Display font: Michroma | UI/body font: Rajdhani
+   ========================================================= */
+
+
+
+.tx-signup-page {
+  --tx-font-display: "Michroma", "Orbitron", sans-serif;
+  --tx-font-ui: "Rajdhani", "Arial", sans-serif;
+  font-family: var(--tx-font-ui);
+  letter-spacing: 0.015em;
+}
+
+/* Large futuristic headline, like the login hero title */
+.tx-signup-intro h2 {
+  font-family: var(--tx-font-display);
+  font-size: clamp(37px, 4.1vw, 64px);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -0.055em;
+}
+
+/* Signup card titles */
+.tx-signup-card-top h2,
+.tx-biometric-heading h3 {
+  font-family: var(--tx-font-display);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.tx-signup-card-top h2 {
+  font-size: clamp(19px, 1.65vw, 25px);
+  line-height: 1.45;
+}
+
+.tx-biometric-heading h3 {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Labels, controls and supporting copy */
+.tx-signup-page p,
+.tx-signup-page small,
+.tx-signup-page label,
+.tx-signup-page input,
+.tx-signup-page button,
+.tx-signup-page strong,
+.tx-signup-page .tx-form-section-title,
+.tx-signup-page .tx-signup-eyebrow,
+.tx-signup-page .tx-signup-system-status,
+.tx-signup-page .tx-signup-footer,
+.tx-signup-page .tx-visual-label,
+.tx-signup-page .tx-signup-brand-copy {
+  font-family: var(--tx-font-ui);
+}
+
+.tx-signup-intro-description {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.85;
+  letter-spacing: 0.015em;
+}
+
+.tx-signup-card-top p,
+.tx-biometric-heading p,
+.tx-biometric-copy small,
+.tx-signup-benefits small,
+.tx-field-hint,
+.tx-signup-signin,
+.tx-signup-security {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
+.tx-signup-brand-copy h1 {
+  font-family: var(--tx-font-display);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.tx-signup-brand-copy p {
+  font-family: var(--tx-font-ui);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+}
+
+.tx-signup-field label,
+.tx-form-section-title,
+.tx-signup-eyebrow,
+.tx-signup-system-status {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.tx-input-container input {
+  font-family: var(--tx-font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+.tx-create-account-btn,
+.tx-complete-registration-btn {
+  font-family: var(--tx-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.tx-biometric-copy strong,
+.tx-signup-benefits strong {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.tx-signup-progress small {
+  font-family: var(--tx-font-ui);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tx-visual-label {
+  font-family: var(--tx-font-ui);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+@media (max-width: 850px) {
+  .tx-signup-intro h2 {
+    font-size: clamp(30px, 6vw, 46px);
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 520px) {
+  .tx-signup-intro h2 {
+    font-size: clamp(26px, 8vw, 36px);
+  }
+}
+/* ==========================================
+   TRACEX SIGNUP — PROFESSIONAL LEFT PANEL
+   ========================================== */
+
+/* Description text */
+.tx-signup-intro-description {
+  max-width: 590px;
+  margin: 22px 0 0;
+  color: #9aacc4;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+}
+
+/* Network animation container */
+.tx-signup-visual {
+  position: relative;
+  width: min(360px, 88%);
+  height: 178px;
+  margin: 16px auto 18px;
+  transform: none;
+}
+
+/* Orbit rings */
+.tx-orbit-one {
+  width: 245px;
+  height: 94px;
+}
+
+.tx-orbit-two {
+  width: 220px;
+  height: 112px;
+}
+
+.tx-orbit-three {
+  width: 145px;
+  height: 178px;
+  opacity: 0.28;
+}
+
+/* Central TraceX logo */
+.tx-visual-core {
+  width: 88px;
+  height: 88px;
+  z-index: 2;
+}
+
+.tx-visual-core-inner.tx-network-logo {
+  width: 66px;
+  height: 66px;
+}
+
+.tx-central-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+/* Animation labels */
+.tx-visual-label {
+  color: #7895b4;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+  white-space: nowrap;
+}
+
+.label-one {
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.label-two {
+  right: 0;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Feature cards container */
+.tx-signup-benefits {
+  width: min(630px, 100%);
+  max-width: 630px;
+  margin: 4px 0 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+/* Individual feature cards */
+.tx-signup-benefits > div {
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 13px;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  border: 1px solid rgba(62, 128, 181, 0.22);
+  border-radius: 7px;
+
+  background: linear-gradient(
+    100deg,
+    rgba(7, 23, 42, 0.78),
+    rgba(5, 15, 29, 0.58)
+  );
+
+  box-shadow: inset 0 1px 0 rgba(160, 205, 240, 0.025);
+
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease;
+}
+
+/* Hover effect */
+.tx-signup-benefits > div:hover {
+  border-color: rgba(42, 183, 232, 0.48);
+  background: rgba(7, 34, 57, 0.82);
+  transform: translateX(3px);
+}
+
+/* Number icons */
+.tx-benefit-icon {
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid rgba(34, 172, 225, 0.42);
+  border-radius: 9px;
+
+  color: #3cccf2;
+  background: rgba(5, 76, 117, 0.2);
+
+  font-family: "Rajdhani", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Feature text */
+.tx-signup-benefits > div > div {
+  min-width: 0;
+}
+
+.tx-signup-benefits strong {
+  display: block;
+  margin: 0;
+
+  color: #e5eefb;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+}
+
+.tx-signup-benefits small {
+  display: block;
+  margin-top: 3px;
+
+  color: #8da2bd;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Smaller laptop screens */
+@media (min-width: 851px) and (max-height: 800px) {
+  .tx-signup-visual {
+    height: 150px;
+    margin-top: 10px;
+    margin-bottom: 12px;
+  }
+
+  .tx-signup-benefits {
+    gap: 8px;
+  }
+
+  .tx-signup-benefits > div {
+    min-height: 54px;
+  }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 850px) {
+  .tx-signup-intro-description {
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .tx-signup-visual,
+  .tx-signup-benefits {
+    display: none;
+  }
+}
+/* Move left information panel towards the left */
+@media (min-width: 851px) {
+  .tx-signup-intro {
+    transform: translate(-40px, -88px);
+  }
+}
+
+/* Medium laptop screens */
+@media (min-width: 851px) and (max-width: 1200px) {
+  .tx-signup-intro {
+    transform: translate(-25px, -58px);
+  }
+}
+
+/* Mobile layout */
+@media (max-width: 850px) {
+  .tx-signup-intro {
+    transform: none;
+  }
+}

@@ -12,14 +12,16 @@ import Reports from "./pages/Reports";
 import VASPs from "./pages/VASPs";
 
 import AppLayout from "./layout/AppLayout";
-
+import Landing from "./pages/Landing";
+import VeyraAssistant from "./components/VeyraAssistant";
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
 
         {/* Authentication */}
-        <Route path="/" element={<Login />} />
+       <Route path="/" element={<Landing />} />
+<Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
         {/* Application */}
@@ -42,6 +44,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>
+      <VeyraAssistant />
     </BrowserRouter>
   );
 }

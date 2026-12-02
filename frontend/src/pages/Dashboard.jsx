@@ -291,7 +291,7 @@ export default function Dashboard() {
       maxZoom: 3,
       projection: { type: "mercator" },
       renderWorldCopies: false,
-      interactive: true,
+      interactive: false,
       attributionControl: false,
     });
     backgroundMapRef.current = backdrop;

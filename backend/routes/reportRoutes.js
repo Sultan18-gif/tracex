@@ -6,6 +6,9 @@ const {
   getReport,
   deleteReport,
 } = require("../controllers/reportController");
+const {
+  requireInvestigator,
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -42,6 +45,7 @@ router.get(
 */
 router.delete(
   "/:reportId",
+  requireInvestigator,
   deleteReport
 );
 

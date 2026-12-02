@@ -1,4 +1,4 @@
-const { db } = require("../firebase");
+const { db } = global.__tracexFirebase || {};
 
 // Create a new case
 const createCase = async (req, res) => {

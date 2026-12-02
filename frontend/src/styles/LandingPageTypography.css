@@ -1,0 +1,588 @@
+
+/* ============================================
+   TRACEX LANDING PAGE — TYPOGRAPHY
+   Separate stylesheet
+   ============================================ */
+
+
+
+/* Apply only to the landing page */
+.tx-landing-page {
+  font-family: 'Rajdhani', sans-serif;
+}
+
+/* Main hero heading */
+.tx-landing-page .tx-hero-copy h1 {
+  font-family: 'Michroma', sans-serif !important;
+  font-size: clamp(38px, 4.5vw, 68px);
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.045em !important;
+}
+
+/* Blue gradient heading text */
+.tx-landing-page .tx-hero-copy h1 span {
+  font-family: 'Michroma', sans-serif !important;
+  background: linear-gradient(
+    90deg,
+    #49e7ff 0%,
+    #19bfff 50%,
+    #367cff 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Small heading above hero */
+.tx-landing-page .tx-eyebrow {
+  font-family: 'Rajdhani', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.18em !important;
+  color: #00d9f5;
+}
+
+/* Hero description */
+.tx-landing-page .tx-hero-copy > p {
+  font-family: 'Rajdhani', sans-serif !important;
+  font-size: clamp(16px, 1.2vw, 19px) !important;
+  font-weight: 500 !important;
+  line-height: 1.9 !important;
+  letter-spacing: 0.015em !important;
+  color: #aebdce;
+}
+
+/* Explore button */
+.tx-landing-page .tx-explore-button {
+  font-family: 'Rajdhani', sans-serif !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.025em !important;
+}
+
+/* Feature labels */
+.tx-landing-page .tx-hero-points span {
+  font-family: 'Rajdhani', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.025em !important;
+}
+
+/* Navigation */
+.tx-landing-page .tx-navigation,
+.tx-landing-page .tx-navigation a,
+.tx-landing-page .tx-wordmark {
+  font-family: 'Rajdhani', sans-serif !important;
+}
+
+/* Responsive typography */
+@media (max-width: 768px) {
+  .tx-landing-page .tx-hero-copy h1 {
+    font-size: clamp(32px, 7vw, 48px);
+    line-height: 1.3 !important;
+  }
+
+  .tx-landing-page .tx-hero-copy > p {
+    font-size: 15px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .tx-landing-page .tx-hero-copy h1 {
+    font-size: clamp(27px, 8vw, 38px);
+  }
+
+  .tx-landing-page .tx-eyebrow {
+    font-size: 11px !important;
+  }
+}
+
+/* Bold only the first two lines */
+.tx-landing-page .tx-hero-copy h1 {
+  font-weight: 400 !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+/* First two lines only */
+.tx-landing-page .tx-hero-copy h1 > :not(span),
+.tx-landing-page .tx-hero-copy h1 strong {
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0.6px currentColor;
+}
+
+/* Keep Blockchain Intelligence exactly as before */
+.tx-landing-page .tx-hero-copy h1 span {
+  font-weight: 400 !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+/* =====================================================
+   TRACEX — CINEMATIC HOLOGRAPHIC DATA PANELS
+   ===================================================== */
+
+/* Main panel styling */
+.tx-landing-page .tx-data-panel {
+  position: absolute;
+  isolation: isolate;
+  overflow: hidden;
+
+  padding: 15px !important;
+  border: 1px solid rgba(0, 216, 255, .72) !important;
+  border-radius: 9px !important;
+
+  background:
+    linear-gradient(145deg,
+      rgba(3, 32, 53, .96),
+      rgba(1, 10, 25, .97)
+    ) !important;
+
+  box-shadow:
+    inset 0 0 22px rgba(0, 191, 255, .09),
+    0 0 12px rgba(0, 204, 255, .16),
+    0 0 35px rgba(0, 153, 255, .08) !important;
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  animation:
+    tx-panel-float 5s ease-in-out infinite,
+    tx-panel-appear 1s ease both !important;
+
+  transition:
+    border-color .35s ease,
+    box-shadow .35s ease !important;
+}
+
+/* Animated top light */
+.tx-landing-page .tx-data-panel::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: -100%;
+  width: 70%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #00eaff,
+    #ffffff,
+    transparent
+  );
+
+  box-shadow: 0 0 12px #00dfff;
+  animation: tx-panel-light-sweep 4s ease-in-out infinite;
+}
+
+/* Subtle holographic background */
+.tx-landing-page .tx-data-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      120deg,
+      transparent 20%,
+      rgba(0, 210, 255, .07) 50%,
+      transparent 80%
+    );
+
+  background-size: 200% 100%;
+  animation: tx-panel-shimmer 6s linear infinite;
+}
+
+/* Different floating timings */
+.tx-landing-page .panel-one {
+  animation-delay: 0s, .1s !important;
+}
+
+.tx-landing-page .panel-two {
+  animation-delay: -1.7s, .3s !important;
+}
+
+.tx-landing-page .panel-three {
+  animation-delay: -3.2s, .5s !important;
+}
+
+/* Hover interaction */
+.tx-landing-page .tx-data-panel:hover {
+  border-color: #43f5ff !important;
+
+  box-shadow:
+    inset 0 0 25px rgba(0, 220, 255, .15),
+    0 0 20px rgba(0, 220, 255, .28),
+    0 0 45px rgba(0, 160, 255, .15) !important;
+}
+
+/* Panel text */
+.tx-landing-page .tx-data-panel h3,
+.tx-landing-page .tx-data-panel h4 {
+  color: #5beaff;
+  text-shadow: 0 0 9px rgba(0, 220, 255, .4);
+  letter-spacing: .08em;
+}
+
+/* Network analytics bars */
+.tx-landing-page .panel-one .tx-bars,
+.tx-landing-page .panel-one .tx-chart-bars {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+}
+
+.tx-landing-page .panel-one .tx-bars span,
+.tx-landing-page .panel-one .tx-chart-bars span {
+  animation: tx-bar-pulse 1.2s ease-in-out infinite alternate;
+  box-shadow: 0 0 12px rgba(0, 225, 255, .65);
+}
+
+.tx-landing-page .panel-one .tx-bars span:nth-child(2),
+.tx-landing-page .panel-one .tx-chart-bars span:nth-child(2) {
+  animation-delay: .2s;
+}
+
+.tx-landing-page .panel-one .tx-bars span:nth-child(3),
+.tx-landing-page .panel-one .tx-chart-bars span:nth-child(3) {
+  animation-delay: .4s;
+}
+
+.tx-landing-page .panel-one .tx-bars span:nth-child(4),
+.tx-landing-page .panel-one .tx-chart-bars span:nth-child(4) {
+  animation-delay: .1s;
+}
+
+/* Global activity diamond indicators */
+.tx-landing-page .panel-two .tx-activity-icon,
+.tx-landing-page .panel-two .tx-diamond {
+  animation: tx-diamond-glow 2s ease-in-out infinite;
+}
+
+.tx-landing-page .panel-two .tx-activity-icon:nth-child(2),
+.tx-landing-page .panel-two .tx-diamond:nth-child(2) {
+  animation-delay: .35s;
+}
+
+.tx-landing-page .panel-two .tx-activity-icon:nth-child(3),
+.tx-landing-page .panel-two .tx-diamond:nth-child(3) {
+  animation-delay: .7s;
+}
+
+/* Crypto tracking Bitcoin symbol */
+.tx-landing-page .panel-three .tx-bitcoin,
+.tx-landing-page .panel-three .bitcoin-icon {
+  display: inline-block;
+  color: #50eaff;
+  text-shadow:
+    0 0 8px #00dfff,
+    0 0 20px rgba(0, 220, 255, .7);
+
+  animation: tx-bitcoin-hologram 2.5s ease-in-out infinite;
+}
+
+/* Floating animation */
+@keyframes tx-panel-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -9px;
+  }
+}
+
+/* Entrance */
+@keyframes tx-panel-appear {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* Light sweep */
+@keyframes tx-panel-light-sweep {
+  0%, 15% {
+    left: -100%;
+  }
+  65%, 100% {
+    left: 140%;
+  }
+}
+
+/* Shimmer */
+@keyframes tx-panel-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Animated bars */
+@keyframes tx-bar-pulse {
+  from {
+    opacity: .55;
+    filter: brightness(.8);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.6);
+  }
+}
+
+/* Diamond glow */
+@keyframes tx-diamond-glow {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 3px #00dfff);
+  }
+  50% {
+    transform: scale(1.18) rotate(45deg);
+    filter: drop-shadow(0 0 12px #00eaff);
+  }
+}
+
+/* Bitcoin hologram */
+@keyframes tx-bitcoin-hologram {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: .8;
+  }
+  50% {
+    transform: translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .tx-landing-page .tx-data-panel,
+  .tx-landing-page .tx-data-panel::before,
+  .tx-landing-page .tx-data-panel::after {
+    animation: none !important;
+  }
+}
+
+/* =========================================
+   TRACEX — MINIMAL HOLOGRAPHIC DATA CARDS
+   ========================================= */
+
+/* Main cards */
+.tx-landing-page .tx-data-panel {
+  background: rgba(2, 17, 32, 0.94) !important;
+  border: 1px solid rgba(0, 205, 235, 0.55) !important;
+  border-radius: 10px !important;
+
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.22),
+    inset 0 0 12px rgba(0, 190, 220, 0.035) !important;
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  animation: tx-minimal-float 6s ease-in-out infinite !important;
+  transition: border-color .3s ease, background .3s ease !important;
+}
+
+/* Different floating timings */
+.tx-landing-page .panel-one {
+  animation-delay: 0s !important;
+}
+
+.tx-landing-page .panel-two {
+  animation-delay: -2s !important;
+}
+
+.tx-landing-page .panel-three {
+  animation-delay: -4s !important;
+}
+
+/* Remove excessive light effects */
+.tx-landing-page .tx-data-panel::before {
+  display: none !important;
+}
+
+.tx-landing-page .tx-data-panel::after {
+  background: none !important;
+  animation: none !important;
+}
+
+/* Subtle hover */
+.tx-landing-page .tx-data-panel:hover {
+  border-color: rgba(0, 220, 245, 0.85) !important;
+  background: rgba(3, 23, 40, 0.97) !important;
+
+  box-shadow:
+    0 7px 22px rgba(0, 0, 0, 0.3),
+    0 0 9px rgba(0, 200, 235, 0.10) !important;
+}
+
+/* Minimal chart bars */
+.tx-landing-page .panel-one .tx-bars span,
+.tx-landing-page .panel-one .tx-chart-bars span {
+  box-shadow: 0 0 4px rgba(0, 210, 240, 0.22) !important;
+  animation: tx-minimal-bar 2s ease-in-out infinite alternate !important;
+}
+
+/* Minimal icons */
+.tx-landing-page .panel-two .tx-activity-icon,
+.tx-landing-page .panel-two .tx-diamond {
+  filter: none !important;
+  animation: tx-minimal-pulse 3s ease-in-out infinite !important;
+}
+
+/* Bitcoin icon */
+.tx-landing-page .panel-three .tx-bitcoin,
+.tx-landing-page .panel-three .bitcoin-icon {
+  text-shadow: 0 0 5px rgba(0, 210, 240, 0.3) !important;
+  animation: tx-minimal-pulse 3s ease-in-out infinite !important;
+}
+
+/* Card headings */
+.tx-landing-page .tx-data-panel h3,
+.tx-landing-page .tx-data-panel h4 {
+  text-shadow: none !important;
+}
+
+/* Animations */
+@keyframes tx-minimal-float {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes tx-minimal-bar {
+  from { opacity: .75; }
+  to { opacity: 1; }
+}
+
+@keyframes tx-minimal-pulse {
+  0%, 100% { opacity: .85; }
+  50% { opacity: 1; }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .tx-landing-page .tx-data-panel,
+  .tx-landing-page .tx-data-panel * {
+    animation: none !important;
+  }
+}
+
+/* Bold only the first three words */
+.tx-landing-page .tx-hero-copy h1 {
+  font-weight: 400 !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+/* Keep the first two heading lines bold */
+.tx-landing-page .tx-hero-copy h1 .heading-line {
+  font-weight: 700 !important;
+  -webkit-text-stroke: 1.3px currentColor;
+}
+
+/* Keep Blockchain Intelligence unchanged */
+.tx-landing-page .tx-hero-copy h1 span {
+  font-weight: 400 !important;
+  -webkit-text-stroke: 0 !important;
+}
+/* =================================
+   TRACEX FULL-PAGE MOVING STARFIELD
+================================= */
+
+.tx-landing-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* First layer: small moving stars */
+.tx-landing-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #8deaff 70%, transparent),
+    radial-gradient(2px 2px at 25% 75%, #ffffff 70%, transparent),
+    radial-gradient(1.5px 1.5px at 45% 35%, #66dfff 70%, transparent),
+    radial-gradient(2px 2px at 65% 15%, #a4eaff 70%, transparent),
+    radial-gradient(1.5px 1.5px at 80% 65%, #ffffff 70%, transparent),
+    radial-gradient(2px 2px at 92% 40%, #55cfff 70%, transparent),
+    radial-gradient(1.5px 1.5px at 35% 50%, #8deaff 70%, transparent);
+
+  background-size: 550px 550px;
+  background-repeat: repeat;
+
+  animation: tx-stars-drift 35s linear infinite;
+}
+
+/* Second layer: distant stars */
+.tx-landing-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(1px 1px at 15% 30%, #ffffff 70%, transparent),
+    radial-gradient(2px 2px at 55% 80%, #48cfff 70%, transparent),
+    radial-gradient(1px 1px at 75% 25%, #ffffff 70%, transparent),
+    radial-gradient(1.5px 1.5px at 90% 85%, #8deaff 70%, transparent);
+
+  background-size: 380px 420px;
+  background-repeat: repeat;
+
+  animation:
+    tx-stars-drift-reverse 50s linear infinite,
+    tx-stars-twinkle 4s ease-in-out infinite alternate;
+}
+
+/* Keep landing page content above the stars */
+.tx-landing-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Star movement */
+@keyframes tx-stars-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 550px 550px;
+  }
+}
+
+@keyframes tx-stars-drift-reverse {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -380px 420px;
+  }
+}
+
+/* Gentle star brightness */
+@keyframes tx-stars-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
+  }
+}

@@ -8,4 +8,5 @@ dist/
 backend/serviceAccountKey.json
 __pycache__/
 *.py[cod]
+backend/ml/_uv/
 .vercel

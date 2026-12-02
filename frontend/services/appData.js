@@ -8,12 +8,19 @@ const API_URL = API_BASE_URL;
 ========================================================= */
 
 async function apiRequest(endpoint, options = {}) {
+  const currentUser = auth.currentUser;
+  const idToken = currentUser
+    ? await currentUser.getIdToken()
+    : null;
+
   const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+
     headers: {
       "Content-Type": "application/json",
+      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
       ...(options.headers || {}),
     },
-    ...options,
   });
 
   let data = null;

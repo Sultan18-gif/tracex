@@ -1,14 +1,17 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import {
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
 import { startRegistration } from "@simplewebauthn/browser";
 
 import { auth } from "../firebase";
 import { API_BASE_URL } from "../api";
-
 import { FaceRecognition } from "./Login";
-
+const TraceXLogo = "/tracex-symbol.png";
 import "../styles/theme.css";
+import "../styles/TraceXSignup.css";
 
 function Signup() {
   const navigate = useNavigate();
@@ -19,20 +22,32 @@ function Signup() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
   const [loading, setLoading] = useState(false);
 
   const [accountCreated, setAccountCreated] = useState(false);
   const [fingerprintRegistered, setFingerprintRegistered] =
     useState(false);
-  const [faceRegistered, setFaceRegistered] =
-    useState(false);
+  const [faceRegistered, setFaceRegistered] = useState(false);
 
   const [faceMode, setFaceMode] = useState(null);
 
-  // ============================================================
-  // CREATE ACCOUNT
-  // ============================================================
+  // Attach the signed-in Firebase user's ID token to protected backend requests.
+  const getFirebaseAuthHeaders = async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error(
+        "Your account was created, but your Firebase session is unavailable. Please sign in again."
+      );
+    }
+
+    const token = await user.getIdToken(true);
+
+    return {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+  };
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -72,7 +87,6 @@ function Signup() {
       );
 
       setAccountCreated(true);
-
       setSuccess(
         "Account created successfully. You can now register your biometric security."
       );
@@ -81,52 +95,35 @@ function Signup() {
 
       switch (error.code) {
         case "auth/email-already-in-use":
-          setError(
-            "An account already exists with this email address."
-          );
+          setError("An account already exists with this email address.");
           break;
 
         case "auth/invalid-email":
-          setError(
-            "Please enter a valid email address."
-          );
+          setError("Please enter a valid email address.");
           break;
 
         case "auth/weak-password":
-          setError(
-            "Password must be at least 6 characters."
-          );
+          setError("Password must be at least 6 characters.");
           break;
 
         case "auth/network-request-failed":
-          setError(
-            "Network error. Please check your internet connection."
-          );
+          setError("Network error. Please check your internet connection.");
           break;
 
         default:
-          setError(
-            error.message ||
-              "Unable to create your account."
-          );
+          setError(error.message || "Unable to create your account.");
       }
     } finally {
       setLoading(false);
     }
   };
 
-  // ============================================================
-  // WINDOWS HELLO / FINGERPRINT
-  // ============================================================
-
   const handleFingerprintRegistration = async () => {
     setError("");
     setSuccess("");
 
     if (!accountCreated) {
-      setError(
-        "Create your TraceX account first."
-      );
+      setError("Create your TraceX account first.");
       return;
     }
 
@@ -140,23 +137,16 @@ function Signup() {
     try {
       setLoading(true);
 
-      // Get WebAuthn registration options
       const optionsResponse = await fetch(
         `${API_BASE_URL}/webauthn/register/options`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: userEmail,
-          }),
+          headers: await getFirebaseAuthHeaders(),
+          body: JSON.stringify({ email: userEmail }),
         }
       );
 
-      const optionsText =
-        await optionsResponse.text();
-
+      const optionsText = await optionsResponse.text();
       let optionsData;
 
       try {
@@ -174,20 +164,15 @@ function Signup() {
         );
       }
 
-      // Open Windows Hello
-      const registrationResponse =
-        await startRegistration({
-          optionsJSON: optionsData,
-        });
+      const registrationResponse = await startRegistration({
+        optionsJSON: optionsData,
+      });
 
-      // Verify registration with backend
       const verifyResponse = await fetch(
         `${API_BASE_URL}/webauthn/register/verify`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: await getFirebaseAuthHeaders(),
           body: JSON.stringify({
             email: userEmail,
             response: registrationResponse,
@@ -195,9 +180,7 @@ function Signup() {
         }
       );
 
-      const verifyText =
-        await verifyResponse.text();
-
+      const verifyText = await verifyResponse.text();
       let verifyData;
 
       try {
@@ -208,128 +191,75 @@ function Signup() {
         );
       }
 
-      if (
-        !verifyResponse.ok ||
-        !verifyData.verified
-      ) {
+      if (!verifyResponse.ok || !verifyData.verified) {
         throw new Error(
-          verifyData.error ||
-            "Windows Hello registration failed."
+          verifyData.error || "Windows Hello registration failed."
         );
       }
 
       setFingerprintRegistered(true);
-
-      setSuccess(
-        "Windows Hello / fingerprint registered successfully."
-      );
+      setSuccess("Windows Hello / fingerprint registered successfully.");
     } catch (error) {
-      console.error(
-        "FINGERPRINT REGISTRATION ERROR:",
-        error
-      );
+      console.error("FINGERPRINT REGISTRATION ERROR:", error);
 
-      if (
-        error.name === "NotAllowedError"
-      ) {
-        setError(
-          "Windows Hello was cancelled or not completed."
-        );
-      } else if (
-        error.name === "InvalidStateError"
-      ) {
-        setError(
-          "Windows Hello is already registered for this account."
-        );
-      } else if (
-        error.message === "Failed to fetch"
-      ) {
+      if (error.name === "NotAllowedError") {
+        setError("Windows Hello was cancelled or not completed.");
+      } else if (error.name === "InvalidStateError") {
+        setError("Windows Hello is already registered for this account.");
+      } else if (error.message === "Failed to fetch") {
         setError(
           "Cannot connect to the TraceX backend. Make sure the backend is running."
         );
       } else {
-        setError(
-          error.message ||
-            "Windows Hello registration failed."
-        );
+        setError(error.message || "Windows Hello registration failed.");
       }
     } finally {
       setLoading(false);
     }
   };
 
-  // ============================================================
-  // FACE REGISTRATION
-  // ============================================================
-
   const handleFaceRegistration = () => {
     setError("");
     setSuccess("");
 
     if (!accountCreated) {
-      setError(
-        "Create your TraceX account first."
-      );
+      setError("Create your TraceX account first.");
       return;
     }
 
     setFaceMode("register");
   };
 
-  // ============================================================
-  // FACE SUCCESS
-  // ============================================================
-
   const handleFaceSuccess = (result) => {
-    if (!result) {
-      return;
-    }
+    if (!result) return;
 
     if (result.type === "register") {
       setFaceMode(null);
       setFaceRegistered(true);
-
       setError("");
-
-      setSuccess(
-        "Face recognition registered successfully."
-      );
+      setSuccess("Face recognition registered successfully.");
     }
   };
-
-  // ============================================================
-  // FACE CLOSE
-  // ============================================================
 
   const handleFaceClose = () => {
     setFaceMode(null);
   };
 
-  // ============================================================
-  // COMPLETE REGISTRATION
-  // ============================================================
-
   const handleCompleteRegistration = () => {
     setError("");
 
     if (!accountCreated) {
-      setError(
-        "Create your account first."
-      );
+      setError("Create your account first.");
       return;
     }
 
     if (!fingerprintRegistered) {
-      setError(
-        "Please register Windows Hello / fingerprint first."
-      );
+      setError("Please register Windows Hello / fingerprint first.");
       return;
     }
 
     if (!faceRegistered) {
-      setError(
-        "Please register face recognition first."
-      );
+      setError("Please register face recognition first.");
       return;
     }
 
@@ -342,475 +272,426 @@ function Signup() {
     }, 1500);
   };
 
-  // ============================================================
-  // RENDER
-  // ============================================================
-
   return (
-    <div className="signup-page">
+    <main className="tx-signup-page">
+      <div className="tx-signup-grid" />
+      <div className="tx-signup-glow tx-signup-glow-one" />
+      <div className="tx-signup-glow tx-signup-glow-two" />
 
-      {/* BACKGROUND */}
+      <div className="tx-signup-shell">
 
-      <div className="signup-grid"></div>
-
-      <div className="signup-glow signup-glow-one"></div>
-      <div className="signup-glow signup-glow-two"></div>
-
-      <div className="signup-wrapper">
-
-        {/* ====================================================
-            BRAND
-        ==================================================== */}
-
-        <div className="signup-brand">
-
-          <div className="signup-logo">
-            CS
+        {/* BRAND HEADER */}
+        <header className="tx-signup-brand">
+          <div className="tx-signup-brand-mark">
+            <img
+              src="/tracex-symbol.png"
+              alt="TraceX symbol"
+              className="tx-signup-brand-symbol"
+            />
           </div>
 
-          <h1>TraceX</h1>
+          <div className="tx-signup-brand-copy">
+            <h1>Trace<span>X</span></h1>
+            <p>BLOCKCHAIN INTELLIGENCE PLATFORM</p>
+          </div>
 
-          <p>
-            Crypto Fraud Investigation Suite
-          </p>
+          <div className="tx-signup-system-status">
+            <span className="tx-status-dot" />
+            SECURE REGISTRATION
+          </div>
+        </header>
 
-        </div>
+        {/* MAIN CONTENT */}
+        <section className="tx-signup-layout">
 
-        {/* ====================================================
-            CARD
-        ==================================================== */}
-
-        <div className="signup-card">
-
-          {/* HEADER */}
-
-          <div className="signup-header">
-
-            <div>
-
-              <h2>
-                Create Account
-              </h2>
-
-              <p>
-                Register your TraceX investigator account
-              </p>
-
+          {/* LEFT INFORMATION PANEL */}
+          <aside className="tx-signup-intro">
+            <div className="tx-signup-eyebrow">
+              <span />
+              INVESTIGATOR ACCESS PORTAL
             </div>
 
+            <h2>
+              Enter the world of
+              <span> blockchain intelligence.</span>
+            </h2>
+
+            <p className="tx-signup-intro-description">
+              Create your investigator account and access the tools
+              designed to analyze suspicious wallets, investigate
+              blockchain transactions and identify potential fraud.
+            </p>
+
+            <div className="tx-signup-visual">
+              <div className="tx-orbit tx-orbit-one" />
+              <div className="tx-orbit tx-orbit-two" />
+              <div className="tx-orbit tx-orbit-three" />
+
+              <div className="tx-visual-core">
+                <div className="tx-visual-core-inner tx-network-logo">
+  <img
+    src={TraceXLogo}
+    alt="TraceX Logo"
+    className="tx-central-logo"
+  />
+</div>
+              </div>
+
+              <span className="tx-visual-node node-one" />
+              <span className="tx-visual-node node-two" />
+              <span className="tx-visual-node node-three" />
+              <span className="tx-visual-node node-four" />
+
+              <div className="tx-visual-label label-one">
+                WALLET ANALYSIS
+              </div>
+              <div className="tx-visual-label label-two">
+                NETWORK INTELLIGENCE
+              </div>
+            </div>
+
+            <div className="tx-signup-benefits">
+              <div>
+                <span className="tx-benefit-icon">01</span>
+                <div>
+                  <strong>Blockchain Investigation</strong>
+                  <small>Explore suspicious wallet activity.</small>
+                </div>
+              </div>
+
+              <div>
+                <span className="tx-benefit-icon">02</span>
+                <div>
+                  <strong>Intelligent Risk Analysis</strong>
+                  <small>Identify potential fraud indicators.</small>
+                </div>
+              </div>
+
+              <div>
+                <span className="tx-benefit-icon">03</span>
+                <div>
+                  <strong>Secure Investigator Access</strong>
+                  <small>Protect your account with biometrics.</small>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* SIGNUP CARD */}
+          <section className="tx-signup-card">
+
+            <div className="tx-signup-card-top">
+              <div>
+                <div className="tx-signup-card-label">
+                  GET STARTED
+                </div>
+
+                <h2>Create your account</h2>
+
+                <p>
+                  Register to access the TraceX investigation suite.
+                </p>
+              </div>
+
+              {accountCreated && (
+                <div className="tx-account-created-tag">
+                  <span />
+                  CREATED
+                </div>
+              )}
+            </div>
+
+            {/* PROGRESS */}
+            <div className="tx-signup-progress">
+              <div className={accountCreated ? "completed" : "active"}>
+                <span>1</span>
+                <small>Account</small>
+              </div>
+
+              <i className={accountCreated ? "completed" : ""} />
+
+              <div className={fingerprintRegistered ? "completed" : ""}>
+                <span>2</span>
+                <small>Biometrics</small>
+              </div>
+
+              <i className={faceRegistered ? "completed" : ""} />
+
+              <div
+                className={
+                  fingerprintRegistered && faceRegistered
+                    ? "completed"
+                    : ""
+                }
+              >
+                <span>3</span>
+                <small>Complete</small>
+              </div>
+            </div>
+
+            {/* ACCOUNT FORM */}
+            {!accountCreated && (
+              <form className="tx-signup-form" onSubmit={handleSignup}>
+                <div className="tx-form-section-title">
+                  <span>01</span>
+                  ACCOUNT INFORMATION
+                </div>
+
+                <div className="tx-signup-field">
+                  <label htmlFor="signup-email">Email address</label>
+
+                  <div className="tx-input-container">
+                    <span className="tx-input-icon">@</span>
+                    <input
+                      id="signup-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="investigator@example.com"
+                      autoComplete="email"
+                      required
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
+
+                <div className="tx-signup-field">
+                  <label htmlFor="signup-password">Password</label>
+
+                  <div className="tx-input-container">
+                    <span className="tx-input-icon">⌑</span>
+                    <input
+                      id="signup-password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Create a password"
+                      autoComplete="new-password"
+                      minLength={6}
+                      required
+                      disabled={loading}
+                    />
+                  </div>
+
+                  <small className="tx-field-hint">
+                    Use at least 6 characters.
+                  </small>
+                </div>
+
+                <div className="tx-signup-field">
+                  <label htmlFor="signup-confirm-password">
+                    Confirm password
+                  </label>
+
+                  <div className="tx-input-container">
+                    <span className="tx-input-icon">⌑</span>
+                    <input
+                      id="signup-confirm-password"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) =>
+                        setConfirmPassword(e.target.value)
+                      }
+                      placeholder="Re-enter your password"
+                      autoComplete="new-password"
+                      required
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="tx-create-account-btn"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <span className="tx-button-spinner" />
+                      Creating account...
+                    </>
+                  ) : (
+                    <>
+                      Create investigator account
+                      <span>→</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+
+            {/* ACCOUNT CREATED */}
             {accountCreated && (
-              <div className="signup-account-badge">
-                <span></span>
-                ACCOUNT CREATED
+              <div className="tx-account-confirmation">
+                <div className="tx-confirmation-check">✓</div>
+
+                <div>
+                  <strong>Account created successfully</strong>
+                  <span>{email}</span>
+                </div>
               </div>
             )}
 
-          </div>
+            {/* MESSAGES */}
+            {error && (
+              <div className="tx-signup-message error">
+                <span>!</span>
+                {error}
+              </div>
+            )}
 
-          {/* ==================================================
-              ACCOUNT FORM
-          ================================================== */}
+            {success && (
+              <div className="tx-signup-message success">
+                <span>✓</span>
+                {success}
+              </div>
+            )}
 
-          {!accountCreated && (
-            <form
-              className="signup-form"
-              onSubmit={handleSignup}
-            >
-
-              {/* EMAIL */}
-
-              <div className="signup-field">
-
-                <label htmlFor="signup-email">
-                  Email Address
-                </label>
-
-                <div className="signup-input-wrapper">
-
-                  <span className="input-icon">
-                    @
-                  </span>
-
-                  <input
-                    id="signup-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) =>
-                      setEmail(e.target.value)
-                    }
-                    placeholder="investigator@example.com"
-                    autoComplete="email"
-                    disabled={loading}
-                  />
-
+            {/* BIOMETRIC AUTHENTICATION */}
+            <div className="tx-biometric-section">
+              <div className="tx-biometric-heading">
+                <div>
+                  <span className="tx-section-number">02</span>
+                  <h3>Biometric security</h3>
+                  <p>
+                    Add another layer of protection to your account.
+                  </p>
                 </div>
 
+                <div className="tx-biometric-shield">⌑</div>
               </div>
 
-              {/* PASSWORD */}
-
-              <div className="signup-field">
-
-                <label htmlFor="signup-password">
-                  Password
-                </label>
-
-                <div className="signup-input-wrapper">
-
-                  <span className="input-icon">
-                    •
-                  </span>
-
-                  <input
-                    id="signup-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) =>
-                      setPassword(e.target.value)
-                    }
-                    placeholder="Create a password"
-                    autoComplete="new-password"
-                    disabled={loading}
-                  />
-
-                </div>
-
-              </div>
-
-              {/* CONFIRM PASSWORD */}
-
-              <div className="signup-field">
-
-                <label htmlFor="signup-confirm-password">
-                  Confirm Password
-                </label>
-
-                <div className="signup-input-wrapper">
-
-                  <span className="input-icon">
-                    •
-                  </span>
-
-                  <input
-                    id="signup-confirm-password"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) =>
-                      setConfirmPassword(
-                        e.target.value
-                      )
-                    }
-                    placeholder="Confirm your password"
-                    autoComplete="new-password"
-                    disabled={loading}
-                  />
-
-                </div>
-
-              </div>
-
-              {/* CREATE ACCOUNT */}
-
+              {/* FINGERPRINT */}
               <button
-                type="submit"
-                className="signup-create-button"
-                disabled={loading}
+                type="button"
+                className={`tx-biometric-option ${
+                  fingerprintRegistered ? "registered" : ""
+                }`}
+                onClick={handleFingerprintRegistration}
+                disabled={loading || fingerprintRegistered}
               >
+                <div className="tx-biometric-icon fingerprint">
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M24 7c-9 0-16 7-16 16" />
+                    <path d="M24 13c-6 0-10 4-10 10 0 7-1 12-4 17" />
+                    <path d="M24 19c-3 0-5 2-5 5 0 9-1 14-4 19" />
+                    <path d="M24 7c9 0 16 7 16 16 0 7-1 13-4 19" />
+                    <path d="M24 13c6 0 10 4 10 10 0 7 1 12 4 17" />
+                    <path d="M24 25c0 8-1 13-3 18" />
+                  </svg>
+                </div>
 
-                {loading ? (
-                  <>
-                    <span className="signup-spinner"></span>
-                    Creating Account...
-                  </>
-                ) : (
-                  <>
-                    Create Account
-                    <span>→</span>
-                  </>
-                )}
+                <div className="tx-biometric-copy">
+                  <strong>
+                    {fingerprintRegistered
+                      ? "Windows Hello registered"
+                      : "Fingerprint / Windows Hello"}
+                  </strong>
 
+                  <small>
+                    {fingerprintRegistered
+                      ? "Your device credential is registered."
+                      : accountCreated
+                      ? "Use your device's biometric authentication."
+                      : "Create your account to enable this option."}
+                  </small>
+                </div>
+
+                <span className="tx-biometric-action">
+                  {fingerprintRegistered ? "✓" : "→"}
+                </span>
               </button>
 
-            </form>
-          )}
-
-          {/* ==================================================
-              ACCOUNT CREATED
-          ================================================== */}
-
-          {accountCreated && (
-            <div className="account-created-panel">
-
-              <div className="account-created-icon">
-                ✓
-              </div>
-
-              <div>
-
-                <strong>
-                  Account Created Successfully
-                </strong>
-
-                <span>
-                  {email}
-                </span>
-
-              </div>
-
-            </div>
-          )}
-
-          {/* ==================================================
-              ERROR
-          ================================================== */}
-
-          {error && (
-            <div className="signup-message signup-error">
-
-              <span className="message-icon">
-                !
-              </span>
-
-              <span>
-                {error}
-              </span>
-
-            </div>
-          )}
-
-          {/* ==================================================
-              SUCCESS
-          ================================================== */}
-
-          {success && (
-            <div className="signup-message signup-success">
-
-              <span className="message-icon">
-                ✓
-              </span>
-
-              <span>
-                {success}
-              </span>
-
-            </div>
-          )}
-
-          {/* ==================================================
-              BIOMETRIC SECTION
-          ================================================== */}
-
-          <div className="biometric-section">
-
-            <div className="biometric-heading">
-
-              <div className="biometric-heading-icon">
-                <span>+</span>
-              </div>
-
-              <div>
-
-                <h3>
-                  Biometric Authentication
-                </h3>
-
-                <p>
-                  Secure your TraceX account with biometrics.
-                </p>
-
-              </div>
-
-            </div>
-
-            {/* =================================================
-                WINDOWS HELLO / FINGERPRINT
-            ================================================= */}
-
-            <button
-              type="button"
-              className="register-hello-button biometric-button"
-              onClick={handleFingerprintRegistration}
-              disabled={
-                loading ||
-                fingerprintRegistered
-              }
-            >
-
-              <div className="biometric-card-icon fingerprint-icon">
-                <span></span>
-              </div>
-
-              <div className="biometric-card-text">
-
-                <strong>
-                  {fingerprintRegistered
-                    ? "Windows Hello Registered"
-                    : "Register Fingerprint / Windows Hello"}
-                </strong>
-
-                <small>
-                  {fingerprintRegistered
-                    ? "Credential successfully registered"
-                    : accountCreated
-                    ? "Use your Windows biometric security"
-                    : "Create your account first"}
-                </small>
-
-              </div>
-
-              <div className="biometric-arrow">
-                {fingerprintRegistered
-                  ? "✓"
-                  : "→"}
-              </div>
-
-            </button>
-
-            {/* =================================================
-                FACE RECOGNITION
-            ================================================= */}
-
-            <button
-              type="button"
-              className="register-hello-button biometric-button"
-              onClick={handleFaceRegistration}
-              disabled={
-                loading ||
-                faceRegistered
-              }
-            >
-
-              <div className="biometric-card-icon face-icon">
-
-                <div className="face-icon-head">
-                  <span></span>
+              {/* FACE RECOGNITION */}
+              <button
+                type="button"
+                className={`tx-biometric-option ${
+                  faceRegistered ? "registered" : ""
+                }`}
+                onClick={handleFaceRegistration}
+                disabled={loading || faceRegistered}
+              >
+                <div className="tx-biometric-icon face">
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <rect x="7" y="7" width="34" height="34" rx="11" />
+                    <path d="M17 20v2M31 20v2" />
+                    <path d="M17 29c2 3 4 4 7 4s5-1 7-4" />
+                    <path d="M12 15l-4-4M36 15l4-4" />
+                  </svg>
                 </div>
 
-              </div>
+                <div className="tx-biometric-copy">
+                  <strong>
+                    {faceRegistered
+                      ? "Face recognition registered"
+                      : "Face recognition"}
+                  </strong>
 
-              <div className="biometric-card-text">
+                  <small>
+                    {faceRegistered
+                      ? "Face profile registration completed."
+                      : accountCreated
+                      ? "Register using your camera."
+                      : "Create your account to enable this option."}
+                  </small>
+                </div>
 
-                <strong>
-                  {faceRegistered
-                    ? "Face Recognition Registered"
-                    : "Register Face Recognition"}
-                </strong>
+                <span className="tx-biometric-action">
+                  {faceRegistered ? "✓" : "→"}
+                </span>
+              </button>
 
-                <small>
-                  {faceRegistered
-                    ? "Face profile successfully registered"
-                    : accountCreated
-                    ? "Secure browser-based face verification"
-                    : "Create your account first"}
-                </small>
+              {/* COMPLETE */}
+              <button
+                type="button"
+                className="tx-complete-registration-btn"
+                onClick={handleCompleteRegistration}
+                disabled={
+                  loading ||
+                  !accountCreated ||
+                  !fingerprintRegistered ||
+                  !faceRegistered
+                }
+              >
+                <span>✓</span>
+                Complete registration
+                <span className="tx-complete-arrow">→</span>
+              </button>
 
-              </div>
+              <p className="tx-biometric-note">
+                Both biometric steps must be completed before registration
+                can be finalized.
+              </p>
+            </div>
 
-              <div className="biometric-arrow">
-                {faceRegistered
-                  ? "✓"
-                  : "→"}
-              </div>
+            {/* SIGN IN */}
+            <div className="tx-signup-signin">
+              Already have an account?
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                disabled={loading || !!faceMode}
+              >
+                Sign in
+              </button>
+            </div>
 
-            </button>
-
-            {/* =================================================
-                COMPLETE REGISTRATION
-            ================================================= */}
-
-            <button
-              type="button"
-              className="complete-registration-button"
-              onClick={
-                handleCompleteRegistration
-              }
-              disabled={
-                loading ||
-                !accountCreated ||
-                !fingerprintRegistered ||
-                !faceRegistered
-              }
-            >
-
-              <span className="complete-icon">
-                ✓
-              </span>
-
+            {/* SECURITY FOOTER */}
+            <div className="tx-signup-security">
+              <span className="tx-security-lock">◆</span>
               <span>
-                Complete Registration
+                Firebase authentication · Device-based security
               </span>
+            </div>
+          </section>
+        </section>
 
-              <span>
-                →
-              </span>
-
-            </button>
-
-          </div>
-
-          {/* ==================================================
-              DIVIDER
-          ================================================== */}
-
-          <div className="signup-divider">
-
-            <span></span>
-
-            <p>OR</p>
-
-            <span></span>
-
-          </div>
-
-          {/* ==================================================
-              SIGN IN
-          ================================================== */}
-
-          <button
-            type="button"
-            className="signup-signin-button"
-            onClick={() => navigate("/")}
-            disabled={loading || !!faceMode}
-          >
-            Already have an account?
-            <strong> Sign In</strong>
-          </button>
-
-          {/* ==================================================
-              SECURITY
-          ================================================== */}
-
-          <div className="signup-security">
-
-            <span className="security-pulse"></span>
-
-            <span>
-              Protected with Firebase + Windows Hello + Face Recognition
-            </span>
-
-          </div>
-
-        </div>
-
-        {/* FOOTER */}
-
-        <div className="signup-footer">
-
-          <span>TraceX</span>
-
-          <b>•</b>
-
-          <span>
-            Blockchain Intelligence Platform
-          </span>
-
-        </div>
-
+        <footer className="tx-signup-footer">
+          <span>© {new Date().getFullYear()} TraceX</span>
+          <span>BLOCKCHAIN INTELLIGENCE. DIGITAL TRUST.</span>
+          <span>SECURE ACCESS PORTAL</span>
+        </footer>
       </div>
-
-      {/* ======================================================
-          FACE CAMERA
-      ====================================================== */}
 
       {faceMode === "register" && (
         <FaceRecognition
@@ -820,8 +701,7 @@ function Signup() {
           onClose={handleFaceClose}
         />
       )}
-
-    </div>
+    </main>
   );
 }
 

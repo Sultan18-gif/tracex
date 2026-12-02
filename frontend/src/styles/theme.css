@@ -12,14 +12,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
-/* 2. THEN YOUR CUSTOM @font-face */
-@font-face {
-  font-family: "Ethnocentric";
-  src: url("/fonts/Ethnocentric-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 /* =========================================================
    CHAIN SENTRY — DARK BLUE CYBERSECURITY THEME
    ========================================================= */
@@ -1931,9 +1923,10 @@ button {
 
 .cs-navbar {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
+  column-gap: 12px;
 
   width: 100%;
   min-height: 64px;
@@ -1949,12 +1942,10 @@ button {
 /* LEFT SECTION */
 
 .cs-navbar-left {
-  position: absolute;
-  left: 16px;
-
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 
@@ -2049,9 +2040,17 @@ button {
   gap: 4px;
 
   height: 100%;
-  margin: 0 auto;
+  min-width: 0;
+  margin: 0;
+
+  overflow-x: auto;
+  scrollbar-width: none;
 
   white-space: nowrap;
+}
+
+.cs-main-navigation::-webkit-scrollbar {
+  display: none;
 }
 
 
@@ -2138,12 +2137,11 @@ button {
    ========================================================= */
 
 .cs-navbar-right {
-  position: absolute;
-  right: 16px;
-
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 16px;
+  min-width: 0;
 }
 
 
@@ -3439,23 +3437,19 @@ button {
       90deg,
       rgba(0, 150, 255, 0.045) 1px,
       transparent 1px
-    ),
-    url("/tracex-world-map.svg");
+    );
 
   background-size:
     42px 42px,
-    42px 42px,
-    100% auto;
+    42px 42px;
 
   background-position:
-    center,
     center,
     center;
 
   background-repeat:
     repeat,
-    repeat,
-    no-repeat;
+    repeat;
 
   opacity: 0.82;
 
@@ -13072,21 +13066,38 @@ select.cs-filter-select option {
   }
 }
 
-@media (max-width: 850px) {
+@media (max-width: 1180px) {
   .cs-navbar {
-    justify-content: flex-start;
+    column-gap: 8px;
+    padding: 0 12px;
   }
 
-  .cs-main-navigation {
-    margin-left: 150px;
-
-    overflow-x: auto;
-
-    scrollbar-width: none;
+  .cs-main-nav-link {
+    gap: 6px;
+    padding-left: 9px;
+    padding-right: 9px;
   }
 
-  .cs-main-navigation::-webkit-scrollbar {
+  .cs-profile-button {
+    gap: 7px;
+    padding: 5px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .cs-main-nav-label {
     display: none;
+  }
+
+  .cs-main-nav-link {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+}
+
+@media (max-width: 850px) {
+  .cs-main-navigation {
+    justify-content: flex-start;
   }
 
   .cs-navbar-right {

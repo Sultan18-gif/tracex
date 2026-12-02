@@ -1,500 +1,3189 @@
 .network-page {
+
   --network-cyan: #078eff;
+
   --network-cyan-bright: #32bdf0;
+
   --network-muted: #91a9bb;
+
   display: flex;
+
   flex-direction: column;
+
   position: relative;
+
   isolation: isolate;
+
   gap: 26px;
+
   min-height: calc(100vh - 64px);
+
   padding: 34px clamp(20px, 3.4vw, 56px) 52px;
+
   color: #eaf2fa;
+
   background:
+
     radial-gradient(ellipse at 9% 0%, #06203830, transparent 30%),
+
     radial-gradient(ellipse at 98% 26%, #0419272b, transparent 28%),
+
     linear-gradient(180deg, #03060b, #010307 76%);
+
   font-family: Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-page::before {
+
   position: absolute;
+
   z-index: -1;
+
   inset: 0;
+
   background-image: linear-gradient(#3ab9ed08 1px, transparent 1px), linear-gradient(90deg, #3ab9ed08 1px, transparent 1px);
+
   background-size: 42px 42px;
+
   content: "";
+
   mask-image: linear-gradient(180deg, #0008, transparent 76%);
+
   pointer-events: none;
+
 }
+
+
 
 .network-header {
+
   position: relative;
+
   align-items: center;
+
   gap: 30px;
+
   margin-bottom: 2px;
+
 }
+
+
 
 .network-eyebrow {
+
   display: inline-flex;
+
   align-items: center;
+
   gap: 9px;
+
   margin-bottom: 11px;
+
   color: #47c9ff;
+
   font: 600 10px/1.4 Orbitron, Rajdhani, sans-serif;
+
   letter-spacing: .2em;
+
 }
+
+
 
 .network-eyebrow::before {
+
   width: 7px;
+
   height: 7px;
+
   border-radius: 50%;
+
   background: #40e2bf;
+
   box-shadow: 0 0 12px #40e2bf;
+
   content: "";
+
 }
+
+
 
 .network-header h1 {
+
   margin: 0 0 8px;
+
   color: #f2f4f8;
+
   font: 700 clamp(36px, 3.2vw, 50px)/1.05 Orbitron, Rajdhani, sans-serif;
+
   letter-spacing: -.055em;
+
   text-shadow: 0 0 28px #1b9ae52b;
+
 }
+
+
 
 .network-header p {
+
   max-width: 650px;
+
   margin: 12px 0 0;
+
   color: #9aafc2;
+
   font: 500 17px/1.45 Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-level {
+
   flex: 0 0 auto;
+
   gap: 13px;
+
   padding: 12px 17px;
+
   border-color: #28729a80;
+
   border-radius: 14px;
+
   background: linear-gradient(135deg, #0b1b2ae8, #07111de8);
+
   box-shadow: inset 0 1px #ffffff0d, 0 12px 34px #0004, 0 0 30px #078eff0a;
+
 }
+
+
 
 .network-level-number {
+
   width: 34px;
+
   height: 34px;
+
   background: linear-gradient(145deg, #1c648d, #104263);
+
   color: #36c4ff;
+
   font: 700 16px Rajdhani, sans-serif;
+
   box-shadow: 0 0 18px #078eff38, inset 0 1px #ffffff24;
+
 }
+
+
 
 .network-level strong {
+
   color: #edf4fb;
+
   font: 700 15px/1.15 Rajdhani, sans-serif;
+
 }
+
+
 
 .network-level small {
+
   margin-top: 2px;
+
   color: #91a9bb;
+
   font: 500 12px/1.25 Rajdhani, sans-serif;
+
 }
+
+
 
 .network-panel {
+
   gap: 16px;
+
   padding: clamp(15px, 1.7vw, 26px);
+
   border: 1px solid #234760;
+
   border-radius: 19px;
+
   background: linear-gradient(145deg, #081522f2, #060d16f7 62%);
+
   box-shadow: 0 24px 70px #0007, inset 0 1px #ffffff0a, 0 0 45px #087db20c;
+
 }
+
+
 
 .network-search {
+
   gap: 12px;
+
   margin-bottom: 0;
+
 }
+
+
 
 .network-search input {
+
   min-width: 0;
+
   height: 54px;
+
   padding: 0 18px;
+
   border-color: #24435d;
+
   border-radius: 12px;
+
   background: linear-gradient(180deg, #050c14, #07111c);
+
   color: #edf6ff;
+
   font: 500 14px 'JetBrains Mono', monospace;
+
   box-shadow: inset 0 2px 8px #0005, 0 1px #ffffff05;
+
   transition: border-color .18s ease, box-shadow .18s ease;
+
 }
+
+
 
 .network-search input:focus {
+
   border-color: var(--network-cyan);
+
   box-shadow: 0 0 0 3px #078eff20;
+
 }
+
+
 
 .network-search input::placeholder {
+
   color: #758ca2;
+
 }
+
+
 
 .network-search button {
+
   flex: 0 0 156px;
+
   min-height: 54px;
+
   border: 1px solid #60d4ff;
+
   border-radius: 12px;
+
   background: linear-gradient(135deg, #59d2ff, #19a9e8);
+
   color: #03111c;
+
   font: 700 17px Orbitron, Rajdhani, sans-serif;
+
   letter-spacing: .015em;
+
   box-shadow: 0 8px 22px #078eff2b, inset 0 1px #ffffff7d;
+
   transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+
 }
+
+
 
 .network-search button:hover {
+
   transform: translateY(-1px);
+
   background: linear-gradient(135deg, #8be1ff, #36bdf3);
+
   box-shadow: 0 10px 28px #078eff55, inset 0 1px #ffffffa3;
+
 }
+
+
 
 .network-search button:focus-visible,
+
 .network-custom-controls button:focus-visible,
+
 .network-next-level:focus-visible {
+
   outline: 2px solid #70d8ff;
+
   outline-offset: 3px;
+
 }
+
+
 
 .network-loading,
+
 .network-error {
+
   margin: 0;
+
   padding: 10px 14px;
+
   border-radius: 9px;
+
   font: 600 14px Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-loading {
+
   border: 1px solid #1e5272;
+
   background: #0a1c2a;
+
   color: #75d6ff;
+
 }
+
+
 
 .network-error {
+
   border: 1px solid #753b4a;
+
   background: #21111a;
+
   color: #ff9aa2;
+
 }
+
+
 
 .network-map-container {
+
   position: relative;
+
   height: clamp(540px, 69vh, 840px);
+
   min-height: 0;
+
   border: 1px solid transparent;
+
   border-radius: 18px;
+
   background:
+
     linear-gradient(#020b14, #020b14) padding-box,
+
     linear-gradient(135deg, #45d7ff, #163b55 18%, #17344a 72%, #55cafa) border-box;
+
   box-shadow:
+
     0 22px 58px #000a,
+
     0 0 34px #078eff20,
+
     inset 0 0 0 1px #ffffff0a;
+
   isolation: isolate;
+
 }
+
+
 
 .network-map-container::before,
+
 .network-map-container::after {
+
   position: absolute;
+
   z-index: 3;
+
   border-radius: 12px;
+
   content: "";
+
   pointer-events: none;
+
 }
+
+
 
 .network-map-container::before {
+
   inset: 7px;
+
   border: 1px solid #66d8ff30;
+
   box-shadow: inset 0 0 26px #078eff0c;
+
 }
+
+
 
 .network-map-container::after {
+
   inset: 0;
+
   border: 1px solid #8ee8ff35;
+
   border-radius: inherit;
+
   box-shadow: inset 0 1px #ffffff17, inset 0 -1px #32bdf01c;
+
 }
+
+
 
 .network-map-container .maplibregl-map {
+
   height: 100% !important;
+
   font-family: Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 /* Deepen the CARTO basemap while the separate Deck.gl canvas keeps
+
    transaction paths and investigation markers crisp and readable. */
+
 .network-map-container .maplibregl-canvas {
+
   filter: brightness(.82) saturate(.92) contrast(1.1);
+
 }
+
+
 
 .network-map-container .maplibregl-ctrl-group {
+
   overflow: hidden;
+
   border: 1px solid #23425d;
+
   border-radius: 9px;
+
   background: #07121fe8;
+
   box-shadow: 0 8px 25px #0007;
+
 }
+
+
 
 .network-map-container .maplibregl-ctrl-group button {
+
   background-color: transparent;
+
 }
+
+
 
 .network-map-container .maplibregl-ctrl-group button:hover {
+
   background-color: #10283a;
+
 }
+
+
 
 .network-map-container .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+
   filter: invert(69%) sepia(54%) saturate(2000%) hue-rotate(169deg);
+
 }
+
+
 
 .network-map-container .maplibregl-ctrl-attrib {
+
   border-radius: 6px 0 0;
+
   background: #050b13d9;
+
   color: #91a9bb;
+
   font: 10px Rajdhani, sans-serif;
+
 }
+
+
 
 .network-map-container .maplibregl-ctrl-attrib a {
+
   color: #72d3ff;
+
 }
+
+
 
 .network-map-top {
+
   z-index: 4;
+
   top: 16px;
+
   right: 16px;
+
 }
+
+
 
 .map-level-badge,
+
 .network-custom-controls button,
+
 .network-legend,
+
 .network-next-level {
+
   border: 1px solid #27739a91;
+
   border-radius: 12px;
+
   background: linear-gradient(145deg, #071826f2, #050d17ee);
+
   box-shadow: 0 8px 24px #0007, inset 0 1px #ffffff0a, 0 0 22px #078eff12;
+
   backdrop-filter: blur(8px);
+
 }
+
+
 
 .map-level-badge {
+
   padding: 9px 12px;
+
 }
+
+
 
 .map-level-badge span,
+
 .legend-title {
+
   color: #18b8ff;
+
   font: 600 10px Orbitron, Rajdhani, sans-serif;
+
   letter-spacing: .12em;
+
 }
+
+
 
 .map-level-badge strong {
+
   margin-top: 2px;
+
   color: #edf4fb;
+
   font: 700 14px Rajdhani, sans-serif;
+
 }
+
+
 
 .network-custom-controls {
+
   z-index: 4;
+
   right: 16px;
+
   bottom: 100px;
+
   gap: 7px;
+
 }
+
+
 
 .network-custom-controls button {
+
   width: 42px;
+
   height: 42px;
+
   color: #49caff;
+
   font: 600 21px Rajdhani, sans-serif;
+
   cursor: pointer;
+
   transition: color .16s ease, border-color .16s ease, background .16s ease, transform .16s ease;
+
 }
+
+
 
 .network-custom-controls button:hover {
+
   transform: translateY(-2px);
+
   border-color: #32bdf0;
+
   background: #0d2436;
+
   color: #eaf8ff;
+
 }
+
+
 
 .network-legend {
+
   z-index: 4;
+
   bottom: 16px;
+
   left: 16px;
+
   padding: 14px 16px;
+
   color: #c1d3e0;
+
   font: 500 14px/1.65 Rajdhani, sans-serif;
+
 }
+
+
 
 .legend-title {
+
   margin-bottom: 5px;
+
 }
+
+
 
 .legend-dot {
+
   box-shadow: 0 0 8px currentColor;
+
 }
+
+
 
 .network-next-level {
+
   z-index: 4;
+
   right: 16px;
+
   bottom: 16px;
+
   max-width: min(340px, 42%);
+
   padding: 11px 16px;
+
   color: #66d2ff;
+
   font: 600 14px Rajdhani, sans-serif;
+
   cursor: pointer;
+
 }
+
+
 
 .network-next-level:hover {
+
   border-color: #32bdf0;
+
   background: #0d2436f2;
+
   color: #eaf8ff;
+
 }
+
+
 
 .network-details {
+
   border: 1px solid #234760;
+
   border-radius: 16px;
+
   background: linear-gradient(145deg, #0a1826, #060d16);
+
   box-shadow: 0 20px 50px #0005, inset 0 1px #ffffff0a;
+
   color: #eaf2fa;
+
   font-family: Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-details-header span,
+
 .network-details-grid label {
+
   color: #13aaff;
+
   font: 600 10px Orbitron, Rajdhani, sans-serif;
+
   letter-spacing: .12em;
+
 }
+
+
 
 .network-details-header h2 {
+
   color: #f2f4f8;
+
   font: 700 22px Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-details-header button {
+
   border: 1px solid #23425d;
+
   border-radius: 8px;
+
   background: #0b1724;
+
   color: #a8c3d4;
+
 }
+
+
 
 .network-details-grid code,
+
 .network-details-grid strong {
+
   color: #dceaf5;
+
   font-family: Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-map-container .maplibregl-popup-content {
+
   border: 1px solid #23425d;
+
   border-radius: 10px;
+
   background: #081521;
+
   color: #eaf2fa;
+
   box-shadow: 0 12px 30px #0008;
+
   font-family: Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-map-container .maplibregl-popup-tip {
+
   border-top-color: #081521 !important;
+
   border-bottom-color: #081521 !important;
+
 }
+
+
 
 .network-map-container .maplibregl-popup-close-button {
+
   color: #91a9bb;
+
 }
+
+
 
 .network-map-container .maplibregl-popup-close-button:hover {
+
   background: transparent;
+
   color: #32bdf0;
+
 }
+
+
 
 .network-map-container .map-popup,
+
 .network-map-container .map-popup .popup-title,
+
 .network-map-container .map-popup .popup-address,
+
 .network-map-container .map-popup .popup-row,
+
 .network-map-container .map-popup .popup-row-label,
+
 .network-map-container .map-popup .popup-row-value {
+
   color: #eaf2fa;
+
   font-family: Rajdhani, Arial, sans-serif;
+
 }
+
+
 
 .network-map-container .map-popup .popup-address {
+
   color: #91a9bb;
+
   font-family: 'JetBrains Mono', monospace;
+
 }
+
+
 
 @media (max-width: 760px) {
+
   .network-page {
+
     gap: 18px;
+
     padding: 22px 16px 32px;
+
   }
+
+
 
   .network-header {
+
     flex-direction: column;
+
     align-items: stretch;
+
   }
+
+
 
   .network-level {
+
     align-self: flex-start;
+
   }
+
+
 
   .network-map-container {
+
     height: min(68vh, 680px);
+
     min-height: 460px;
+
   }
 
+
+
   .network-search button {
+
     flex-basis: 118px;
+
+  }
+
+}
+
+
+
+@media (max-width: 480px) {
+
+  .network-page {
+
+    padding: 18px 12px 28px;
+
+  }
+
+
+
+  .network-panel {
+
+    padding: 10px;
+
+  }
+
+
+
+  .network-search {
+
+    flex-direction: column;
+
+  }
+
+
+
+  .network-search button {
+
+    flex-basis: 46px;
+
+    min-height: 46px;
+
+    width: 100%;
+
+  }
+
+
+
+  .network-map-container {
+
+    height: 62vh;
+
+    min-height: 430px;
+
+  }
+
+
+
+  .network-legend {
+
+    bottom: 12px;
+
+    left: 10px;
+
+    padding: 9px 10px;
+
+    font-size: 11px;
+
+  }
+
+
+
+  .network-custom-controls {
+
+    right: 10px;
+
+    bottom: 130px;
+
+  }
+
+
+
+  .network-custom-controls button {
+
+    width: 36px;
+
+    height: 36px;
+
+  }
+
+
+
+  .network-next-level {
+
+    right: 10px;
+
+    bottom: 12px;
+
+    max-width: 42%;
+
+    padding: 8px 9px;
+
+    font-size: 11px;
+
+  }
+
+}
+
+
+
+/* ==========================================
+
+   TRACEX NETWORK GRAPH — VISUAL REFINEMENT
+
+   Append to the bottom of NetworkGraph.css
+
+========================================== */
+
+
+
+.network-page {
+
+  box-sizing: border-box;
+
+  width: 100%;
+
+  gap: 24px;
+
+  padding: 28px clamp(16px, 3vw, 44px) 44px;
+
+  overflow: hidden;
+
+}
+
+
+
+.network-page \*,
+
+.network-page \*::before,
+
+.network-page \*::after {
+
+  box-sizing: border-box;
+
+}
+
+
+
+.network-header {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 24px;
+
+}
+
+
+
+.network-header > div:first-child {
+
+  min-width: 0;
+
+  flex: 1 1 380px;
+
+}
+
+
+
+.network-header h1 {
+
+  font-size: clamp(30px, 3vw, 46px);
+
+  line-height: 1.15;
+
+  letter-spacing: -0.035em;
+
+}
+
+
+
+.network-header p {
+
+  max-width: 620px;
+
+  line-height: 1.65;
+
+}
+
+
+
+.network-level {
+
+  display: flex;
+
+  align-items: center;
+
+  min-width: 210px;
+
+  border: 1px solid #174765;
+
+}
+
+
+
+.network-panel {
+
+  display: flex;
+
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 18px;
+
+  padding: clamp(12px, 1.5vw, 22px);
+
+  border-color: #173c54;
+
+  border-radius: 20px;
+
+}
+
+
+
+.network-search {
+
+  display: flex;
+
+  align-items: stretch;
+
+  width: 100%;
+
+  gap: 12px;
+
+}
+
+
+
+.network-search input {
+
+  flex: 1 1 auto;
+
+  width: 0;
+
+  min-width: 0;
+
+}
+
+
+
+.network-search button {
+
+  flex: 0 0 156px;
+
+}
+
+
+
+.network-map-container {
+
+  width: 100%;
+
+  height: clamp(480px, 66vh, 760px);
+
+  min-height: 420px;
+
+  overflow: hidden;
+
+  border-radius: 16px;
+
+  isolation: isolate;
+
+}
+
+
+
+.network-map-container .maplibregl-map,
+
+.network-map-container .maplibregl-canvas-container {
+
+  width: 100%;
+
+  height: 100%;
+
+}
+
+
+
+.network-map-container .maplibregl-canvas {
+
+  outline: none;
+
+}
+
+
+
+/* Map overlays */
+
+
+
+.network-map-top {
+
+  position: absolute;
+
+  top: 16px;
+
+  right: 16px;
+
+}
+
+
+
+.network-custom-controls {
+
+  position: absolute;
+
+  display: flex;
+
+  flex-direction: column;
+
+}
+
+
+
+.network-legend {
+
+  position: absolute;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 205px;
+
+  border-color: #21516c;
+
+  border-radius: 14px;
+
+  line-height: 1.8;
+
+}
+
+
+
+.legend-title {
+
+  margin-bottom: 6px;
+
+  font-size: 10px;
+
+}
+
+
+
+.legend-dot {
+
+  display: inline-block;
+
+  width: 9px;
+
+  height: 9px;
+
+  margin-right: 9px;
+
+  border-radius: 50%;
+
+  vertical-align: middle;
+
+}
+
+
+
+.network-next-level {
+
+  position: absolute;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 14px;
+
+  border-color: #1e678a;
+
+  border-radius: 11px;
+
+}
+
+
+
+/* Selected node details — main layout fix */
+
+
+
+.network-details {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 22px;
+
+  width: 100%;
+
+  min-width: 0;
+
+  margin-top: 2px;
+
+  padding: clamp(18px, 2vw, 28px);
+
+  border: 1px solid #1e4d68;
+
+  border-radius: 18px;
+
+  background:
+
+    radial-gradient(ellipse at 0 0, #06324a55, transparent 45%),
+
+    linear-gradient(145deg, #091724, #040b13 75%);
+
+  box-shadow:
+
+    0 18px 50px #0005,
+
+    inset 0 1px #ffffff08;
+
+}
+
+
+
+.network-details-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding-bottom: 17px;
+
+  border-bottom: 1px solid #18364a;
+
+}
+
+
+
+.network-details-header > div {
+
+  min-width: 0;
+
+}
+
+
+
+.network-details-header span {
+
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #20c5ff;
+
+  font: 600 10px/1.5 Orbitron, Rajdhani, sans-serif;
+
+  letter-spacing: 0.16em;
+
+}
+
+
+
+.network-details-header h2 {
+
+  margin: 0;
+
+  overflow-wrap: anywhere;
+
+  color: #f0f7ff;
+
+  font: 700 clamp(22px, 2vw, 28px)/1.25 Rajdhani, Arial, sans-serif;
+
+}
+
+
+
+.network-details-header button {
+
+  display: grid;
+
+  flex: 0 0 38px;
+
+  width: 38px;
+
+  height: 38px;
+
+  place-items: center;
+
+  border: 1px solid #24465e;
+
+  border-radius: 10px;
+
+  background: #091725;
+
+  color: #b9d5e6;
+
+  font-size: 22px;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+
+
+.network-details-header button:hover {
+
+  border-color: #31c9f5;
+
+  background: #0b2639;
+
+  color: #ffffff;
+
+}
+
+
+
+.network-details-grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 0 28px;
+
+  width: 100%;
+
+  min-width: 0;
+
+}
+
+
+
+.network-details-grid > div {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  min-height: 83px;
+
+  padding: 15px 0;
+
+  border-bottom: 1px solid #142c3d;
+
+}
+
+
+
+.network-details-grid > div:first-child {
+
+  grid-column: 1 / -1;
+
+  min-height: 95px;
+
+}
+
+
+
+.network-details-grid label {
+
+  display: block;
+
+  max-width: 100%;
+
+  color: #28bfff;
+
+  font: 600 10px/1.5 Orbitron, Rajdhani, sans-serif;
+
+  letter-spacing: 0.09em;
+
+}
+
+
+
+.network-details-grid code {
+
+  display: block;
+
+  max-width: 100%;
+
+  overflow-wrap: anywhere;
+
+  word-break: break-word;
+
+  color: #dcecf8;
+
+  font: 500 13px/1.7 "JetBrains Mono", Consolas, monospace;
+
+}
+
+
+
+.network-details-grid strong {
+
+  display: block;
+
+  max-width: 100%;
+
+  overflow-wrap: anywhere;
+
+  word-break: break-word;
+
+  color: #e9f3fb;
+
+  font: 600 16px/1.5 Rajdhani, Arial, sans-serif;
+
+}
+
+
+
+.risk-badge {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-height: 25px;
+
+  padding: 4px 11px;
+
+  border: 1px solid currentColor;
+
+  border-radius: 999px;
+
+  font: 700 10px/1.3 Orbitron, Rajdhani, sans-serif;
+
+  letter-spacing: 0.04em;
+
+}
+
+
+
+.risk-low {
+
+  color: #45e2b1;
+
+  background: #123c303b;
+
+}
+
+
+
+.risk-medium {
+
+  color: #ffc15d;
+
+  background: #49300f66;
+
+}
+
+
+
+.risk-high,
+
+.risk-critical {
+
+  color: #ff7488;
+
+  background: #4a17254d;
+
+}
+
+
+
+.risk-unknown {
+
+  color: #a6bbcc;
+
+  background: #142432;
+
+}
+
+
+
+/* Map popup styling */
+
+
+
+.network-map-container .maplibregl-popup-content {
+
+  padding: 16px;
+
+  border-radius: 12px;
+
+}
+
+
+
+.network-map-container .maplibregl-popup-close-button {
+
+  width: 28px;
+
+  height: 28px;
+
+  border-radius: 6px;
+
+}
+
+
+
+/* Tablet */
+
+
+
+@media (max-width: 760px) {
+
+  .network-page {
+
+    gap: 18px;
+
+    padding: 22px 16px 32px;
+
+  }
+
+
+
+  .network-header {
+
+    align-items: flex-start;
+
+  }
+
+
+
+  .network-level {
+
+    min-width: 0;
+
+  }
+
+
+
+  .network-map-container {
+
+    height: 62vh;
+
+    min-height: 420px;
+
+  }
+
+
+
+  .network-legend {
+
+    min-width: 0;
+
+    max-width: 65%;
+
+    padding: 10px 12px;
+
+    font-size: 12px;
+
+  }
+
+
+
+  .network-next-level {
+
+    max-width: 45%;
+
+    padding: 10px;
+
+    font-size: 12px;
+
+  }
+
+
+
+  .network-details-grid {
+
+    gap: 0 18px;
+
+  }
+
+}
+
+
+
+/* Mobile */
+
+
+
+@media (max-width: 480px) {
+
+  .network-page {
+
+    gap: 16px;
+
+    padding: 18px 12px 26px;
+
+  }
+
+
+
+  .network-header h1 {
+
+    font-size: 29px;
+
+  }
+
+
+
+  .network-header p {
+
+    font-size: 15px;
+
+  }
+
+
+
+  .network-panel {
+
+    padding: 10px;
+
+    gap: 12px;
+
+  }
+
+
+
+  .network-search {
+
+    flex-direction: column;
+
+  }
+
+
+
+  .network-search input {
+
+    width: 100%;
+
+    min-height: 48px;
+
+  }
+
+
+
+  .network-search button {
+
+    flex: 0 0 auto;
+
+    width: 100%;
+
+    min-height: 46px;
+
+  }
+
+
+
+  .network-map-container {
+
+    height: 65vh;
+
+    min-height: 400px;
+
+  }
+
+
+
+  .network-legend {
+
+    bottom: 12px;
+
+    left: 10px;
+
+    max-width: 62%;
+
+    padding: 9px 10px;
+
+    font-size: 11px;
+
+  }
+
+
+
+  .network-custom-controls {
+
+    right: 10px;
+
+    bottom: 118px;
+
+  }
+
+
+
+  .network-custom-controls button {
+
+    width: 36px;
+
+    height: 36px;
+
+  }
+
+
+
+  .network-next-level {
+
+    right: 10px;
+
+    bottom: 12px;
+
+    max-width: 44%;
+
+    padding: 8px;
+
+    font-size: 10px;
+
+  }
+
+
+
+  .network-details {
+
+    gap: 14px;
+
+    padding: 15px;
+
+  }
+
+
+
+  .network-details-grid {
+
+    grid-template-columns: minmax(0, 1fr);
+
+  }
+
+
+
+  .network-details-grid > div,
+
+  .network-details-grid > div:first-child {
+
+    grid-column: auto;
+
+    min-height: 0;
+
+    padding: 13px 0;
+
+  }
+
+
+
+  .network-details-grid code {
+
+    font-size: 11px;
+
+  }
+
+
+
+  .network-details-grid strong {
+
+    font-size: 15px;
+
+  }
+
+}
+
+
+
+/* Compact, darker Selected Node panel */
+
+
+
+.network-details {
+
+  gap: 10px;
+
+  padding: 16px 20px;
+
+  border: 1px solid #153449;
+
+  border-radius: 13px;
+
+  background: linear-gradient(145deg, #050d15 0%, #03080e 100%);
+
+  box-shadow:
+
+    0 12px 28px #0007,
+
+    inset 0 1px #ffffff04;
+
+}
+
+
+
+.network-details-header {
+
+  padding-bottom: 11px;
+
+  border-bottom: 1px solid #122737;
+
+}
+
+
+
+.network-details-header span {
+
+  margin-bottom: 4px;
+
+  font-size: 9px;
+
+}
+
+
+
+.network-details-header h2 {
+
+  font-size: 22px;
+
+}
+
+
+
+.network-details-header button {
+
+  width: 32px;
+
+  height: 32px;
+
+  flex-basis: 32px;
+
+  font-size: 18px;
+
+  border-color: #1a3548;
+
+  background: #07111a;
+
+}
+
+
+
+.network-details-grid {
+
+  gap: 0 24px;
+
+}
+
+
+
+.network-details-grid > div {
+
+  min-height: 58px;
+
+  gap: 4px;
+
+  padding: 9px 0;
+
+  border-bottom-color: #102332;
+
+}
+
+
+
+.network-details-grid > div:first-child {
+
+  min-height: 68px;
+
+  padding: 10px 0;
+
+}
+
+
+
+.network-details-grid label {
+
+  font-size: 9px;
+
+  letter-spacing: 0.07em;
+
+  color: #16b9ed;
+
+}
+
+
+
+.network-details-grid code {
+
+  font-size: 12px;
+
+  line-height: 1.45;
+
+  color: #c0d0dd;
+
+}
+
+
+
+.network-details-grid strong {
+
+  font-size: 14px;
+
+  line-height: 1.4;
+
+  color: #dce7f0;
+
+}
+
+
+
+.network-details .risk-badge {
+
+  min-height: 22px;
+
+  padding: 3px 9px;
+
+  font-size: 9px;
+
+}
+
+
+
+/* Keep the compact layout on smaller screens */
+
+@media (max-width: 480px) {
+
+  .network-details {
+
+    gap: 8px;
+
+    padding: 13px;
+
+  }
+
+
+
+  .network-details-grid {
+
+    gap: 0;
+
+  }
+
+
+
+  .network-details-grid > div,
+
+  .network-details-grid > div:first-child {
+
+    min-height: 0;
+
+    padding: 9px 0;
+
+  }
+
+}
+
+
+/* =========================================================
+   TRACEX COMMAND CENTRE — MAP LAYOUT
+   Existing dark navy / cyan / blue visual language
+========================================================= */
+
+.network-command-layout {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr) 245px;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.network-command-left,
+.network-command-right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.network-command-left {
+  padding: 16px 13px;
+  border: 1px solid #173c54;
+  border-left: 2px solid #1689b5;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #081724, #040b14);
+  box-shadow: 0 15px 40px #0005;
+}
+
+.command-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: #43d1ff;
+  font: 700 10px Orbitron, Rajdhani, sans-serif;
+  letter-spacing: 1.25px;
+}
+
+.command-live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #39dfb0;
+  box-shadow: 0 0 11px #39dfb0;
+}
+
+.command-section-label {
+  margin: 13px 0 7px;
+  color: #66849d;
+  font: 600 9px Orbitron, Rajdhani, sans-serif;
+  letter-spacing: 1.2px;
+}
+
+.command-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+  padding: 7px 4px;
+  border-bottom: 1px solid #142b3b;
+  color: #b7cbdc;
+  font: 500 13px Rajdhani, sans-serif;
+}
+
+.command-layer-row strong {
+  margin-left: auto;
+  color: #e4f4ff;
+  font-size: 12px;
+}
+
+.command-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.suspicious-dot { background: #ff667d; color: #ff667d; }
+.vasp-dot { background: #39dfb0; color: #39dfb0; }
+.path-dot { background: #25cfff; color: #25cfff; }
+.estimated-dot { background: #8498b2; color: #8498b2; }
+
+.command-divider {
+  width: 100%;
+  height: 1px;
+  margin: 10px 0;
+  background: linear-gradient(90deg, #1b789f, #173449, transparent);
+}
+
+.command-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid #153044;
+  color: #8fa9bd;
+  font: 500 13px Rajdhani, sans-serif;
+}
+
+.command-stat strong {
+  color: #e4f4ff;
+  font-size: 14px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.command-note {
+  margin-top: auto;
+  padding: 11px;
+  border-left: 2px solid #19b8ed;
+  background: #0b263a55;
+  color: #83a5bd;
+  font: 12px/1.6 Rajdhani, sans-serif;
+}
+
+.network-center-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.network-center-column > .network-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.network-center-column .network-search {
+  display: flex;
+  gap: 9px;
+  padding: 9px;
+  border: 1px solid #173c55;
+  border-radius: 9px;
+  background: #071522;
+}
+
+.network-center-column .network-search input {
+  height: 44px;
+  border: 1px solid #24435d;
+  background: #030c16;
+}
+
+.network-center-column .network-search button {
+  min-height: 44px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.network-center-column .network-map-container {
+  width: 100%;
+  height: clamp(560px, 76vh, 900px);
+  min-height: 500px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #164d6a;
+  border-radius: 10px;
+  background: #020a14;
+  box-shadow: 0 0 35px #087db21b, inset 0 0 45px #078eff0b;
+}
+
+.network-center-column .network-map-container::before {
+  inset: 6px;
+  border: 1px solid #66d8ff20;
+  border-radius: 7px;
+  box-shadow: inset 0 0 30px #078eff0b;
+}
+
+.network-center-column .network-map-container::after {
+  display: none;
+}
+
+.network-center-column .network-map-container .maplibregl-map,
+.network-center-column .network-map-container .maplibregl-canvas-container {
+  width: 100%;
+  height: 100%;
+}
+
+.network-center-column .network-map-container .maplibregl-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.network-center-column .network-legend {
+  display: none;
+}
+
+.network-center-column .network-custom-controls {
+  right: 13px;
+  bottom: 105px;
+}
+
+.network-center-column .network-custom-controls button {
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  background: #071a2ae8;
+}
+
+.network-command-right {
+  gap: 13px;
+}
+
+.command-intelligence-card {
+  min-width: 0;
+  padding: 14px 13px;
+  border: 1px solid #15374b;
+  border-left: 2px solid #1689b5;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 0 0, #0b365125, transparent 70%),
+    linear-gradient(145deg, #081724, #040c15);
+  box-shadow: 0 12px 35px #0004;
+}
+
+.command-overview-number {
+  margin-top: 8px;
+  color: #43d2ff;
+  font: 700 36px Orbitron, Rajdhani, sans-serif;
+  text-shadow: 0 0 22px #078eff50;
+}
+
+.command-muted {
+  color: #7995ab;
+  font: 12px Rajdhani, sans-serif;
+}
+
+.command-selected-type {
+  margin: 9px 0;
+  color: #e5f3ff;
+  font: 700 16px Rajdhani, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.command-wallet-address {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 9px;
+  color: #51caff;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.command-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 7px;
+  text-align: center;
+}
+
+.command-empty-icon {
+  color: #25cfff;
+  font-size: 34px;
+  text-shadow: 0 0 20px #078eff65;
+}
+
+.command-empty-state strong {
+  color: #d9eafa;
+  font: 600 14px Rajdhani, sans-serif;
+}
+
+.command-empty-state p {
+  margin: 0;
+  color: #819bb0;
+  font: 12px/1.6 Rajdhani, sans-serif;
+}
+
+.command-status-ok { color: #42dfb0 !important; }
+.command-status-warning { color: #ffbd65 !important; }
+
+/* Keep selected-node details full-width below the command centre */
+.network-command-layout + .network-details {
+  margin-top: 16px;
+}
+
+/* Laptop and narrow desktop */
+@media (max-width: 1250px) {
+  .network-command-layout {
+    grid-template-columns: 190px minmax(0, 1fr) 215px;
+    gap: 10px;
+  }
+
+  .network-command-left,
+  .command-intelligence-card {
+    padding: 12px 10px;
+  }
+
+  .command-layer-row,
+  .command-stat {
+    font-size: 12px;
   }
 }
 
-@media (max-width: 480px) {
-  .network-page {
-    padding: 18px 12px 28px;
+/* Tablet: map first, panels below */
+@media (max-width: 900px) {
+  .network-command-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "map" "left" "right";
+    gap: 14px;
   }
 
-  .network-panel {
-    padding: 10px;
+  .network-center-column { grid-area: map; }
+  .network-command-left {
+    grid-area: left;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 16px;
   }
 
-  .network-search {
+  .network-command-left > .command-panel-heading,
+  .network-command-left > .command-section-label,
+  .network-command-left > .command-divider,
+  .network-command-left > .command-note {
+    grid-column: 1 / -1;
+  }
+
+  .network-command-right {
+    grid-area: right;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .network-center-column .network-map-container {
+    height: 65vh;
+    min-height: 480px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .network-command-left,
+  .network-command-right {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .network-center-column .network-search {
     flex-direction: column;
   }
 
-  .network-search button {
-    flex-basis: 46px;
-    min-height: 46px;
+  .network-center-column .network-search input,
+  .network-center-column .network-search button {
     width: 100%;
   }
 
-  .network-map-container {
-    height: 62vh;
-    min-height: 430px;
+  .network-center-column .network-map-container {
+    height: 65vh;
+    min-height: 420px;
   }
 
-  .network-legend {
-    bottom: 12px;
-    left: 10px;
-    padding: 9px 10px;
+  .network-center-column .network-custom-controls {
+    right: 9px;
+    bottom: 115px;
+  }
+}
+
+/* =====================================================
+   TRACEX — REFINED LOW-GLOW MAP THEME
+===================================================== */
+
+.network-page {
+  --network-cyan: #168fbd;
+  --network-cyan-bright: #36b5d9;
+}
+
+/* Remove excessive background lighting */
+.network-page {
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      #09203918,
+      transparent 65%
+    ),
+    #030914;
+}
+
+.network-page::before {
+  opacity: 0.2;
+}
+
+/* Header */
+.network-header h1 {
+  text-shadow: none !important;
+}
+
+/* Remove heavy panel glow */
+.network-panel,
+.network-command-left,
+.command-intelligence-card {
+  box-shadow:
+    0 6px 18px #0005,
+    inset 0 1px #ffffff06 !important;
+}
+
+/* Cleaner left panel */
+.network-command-left {
+  border-color: #18374b !important;
+  background: #07121d !important;
+}
+
+/* Cleaner right panels */
+.command-intelligence-card {
+  border-color: #18374b !important;
+  background: #07121d !important;
+}
+
+/* Main map */
+.network-center-column .network-map-container,
+.network-map-container {
+  background: #030b14 !important;
+  border: 1px solid #18394d !important;
+  border-radius: 9px !important;
+
+  box-shadow:
+    0 8px 22px #0007 !important;
+}
+
+/* Remove map edge glow */
+.network-map-container::before {
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.network-map-container::after {
+  display: none !important;
+}
+
+/* Slightly calmer map colours */
+.network-map-container .maplibregl-canvas {
+  filter:
+    brightness(0.82)
+    saturate(0.72)
+    contrast(1.02) !important;
+}
+
+/* Map zoom controls */
+.network-map-container .maplibregl-ctrl-group {
+  background: #081725 !important;
+  border: 1px solid #24445a !important;
+  box-shadow: 0 3px 10px #0006 !important;
+}
+
+.network-map-container .maplibregl-ctrl-group button:hover {
+  background: #102638 !important;
+}
+
+/* Custom zoom buttons */
+.network-custom-controls button {
+  background: #081725 !important;
+  border: 1px solid #24445a !important;
+  color: #51bddd !important;
+  box-shadow: 0 3px 10px #0006 !important;
+}
+
+.network-custom-controls button:hover {
+  background: #102638 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Search button */
+.network-search button {
+  background: linear-gradient(
+    120deg,
+    #32b9df,
+    #168fbd
+  ) !important;
+
+  border: 1px solid #43b9d9 !important;
+
+  box-shadow: 0 3px 10px #0005 !important;
+}
+
+.network-search button:hover {
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
+
+/* Small indicators */
+.command-live-dot,
+.command-dot {
+  box-shadow: none !important;
+}
+
+/* Numbers and text */
+.command-overview-number,
+.command-empty-icon {
+  text-shadow: none !important;
+}
+
+.network-page * {
+  text-shadow: none;
+}
+
+/* Keep selected wallet details readable */
+.network-details {
+  box-shadow: 0 8px 22px #0006 !important;
+}
+
+/* Responsive mobile */
+@media (max-width: 600px) {
+  .network-command-layout {
+    gap: 14px;
+  }
+
+  .network-center-column .network-map-container {
+    min-height: 420px;
+    height: 65vh;
+  }
+
+  .network-command-left,
+  .command-intelligence-card {
+    border-color: #18374b !important;
+  }
+}
+
+/* =========================================================
+   TRACEX — RIGHT SIDEBAR HEIGHT BALANCE
+   Removes the large empty space below Data Status
+========================================================= */
+
+.network-command-layout {
+  align-items: stretch;
+}
+
+.network-command-right {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
+  gap: 13px;
+}
+
+/* Keep the first two cards at their natural content height */
+.network-command-right .command-intelligence-card:nth-child(1),
+.network-command-right .command-intelligence-card:nth-child(2) {
+  flex: 0 0 auto;
+}
+
+/* Expand the final card to occupy the remaining sidebar height */
+.network-command-right .command-intelligence-card:last-child {
+  flex: 1 1 auto;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Distribute the status rows neatly */
+.network-command-right .command-intelligence-card:last-child
+.command-data-row {
+  min-height: 48px;
+}
+
+/* Keep the right panel visually consistent */
+.network-command-right .command-intelligence-card {
+  border-radius: 10px;
+  background: linear-gradient(155deg, #091724, #06111c);
+  border-color: #1b3b50;
+  box-shadow: 0 5px 16px #0004;
+}
+
+/* Tablet and mobile: don't force full-height cards */
+@media (max-width: 900px) {
+  .network-command-right {
+    height: auto;
+  }
+
+  .network-command-right .command-intelligence-card:last-child {
+    flex: initial;
+    min-height: 0;
+  }
+}
+
+/* LIVE DATA MONITOR */
+
+.network-data-monitor {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #1b3b50;
+}
+
+.network-data-monitor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: #45c4e8;
+  font: 600 10px Orbitron, sans-serif;
+  letter-spacing: 1px;
+}
+
+.network-monitor-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #39c9a5;
+  font: 600 9px Rajdhani, sans-serif;
+}
+
+.network-monitor-live i,
+.network-monitor-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #35c9a3;
+  display: inline-block;
+}
+
+.network-monitor-flow {
+  display: flex;
+  flex-direction: column;
+}
+
+.network-monitor-node {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border: 1px solid #18364a;
+  border-radius: 7px;
+  background: #091927;
+}
+
+.network-monitor-icon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #24516a;
+  border-radius: 6px;
+  color: #42c5e8;
+  background: #0c2232;
+  font-size: 17px;
+}
+
+.network-monitor-node div {
+  flex: 1;
+  min-width: 0;
+}
+
+.network-monitor-node strong {
+  display: block;
+  color: #dceaf5;
+  font: 600 13px Rajdhani, sans-serif;
+}
+
+.network-monitor-node small {
+  display: block;
+  margin-top: 3px;
+  color: #829caf;
+  font: 500 11px Rajdhani, sans-serif;
+}
+
+.network-monitor-connector {
+  height: 13px;
+  width: 1px;
+  margin-left: 25px;
+  background: #28617a;
+}
+
+.network-monitor-idle {
+  background: #e8ad54;
+}
+
+.network-monitor-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 11px;
+  border-top: 1px solid #172f41;
+  color: #718da2;
+  font: 500 8px Rajdhani, sans-serif;
+  letter-spacing: 1px;
+}
+
+/* =====================================================
+   TRACEX — NETWORK GRAPH FINAL LAYOUT POLISH
+===================================================== */
+
+/* Keep all three columns aligned */
+.network-command-layout {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr) 255px;
+  align-items: stretch;
+  gap: 15px;
+}
+
+/* Centre map column should use the available height */
+.network-center-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.network-center-column .network-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Give the map enough height to balance the side panels */
+.network-center-column .network-map-container {
+  width: 100%;
+  height: clamp(560px, 72vh, 760px);
+  min-height: 560px;
+  flex: 1 0 auto;
+  border: 1px solid #21465c;
+  border-radius: 10px;
+  background: #040d17;
+  box-shadow: 0 8px 22px #0004;
+}
+
+/* Right column spacing */
+.network-command-right {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+/* Consistent intelligence card appearance */
+.network-command-right .command-intelligence-card {
+  padding: 17px 15px;
+  border: 1px solid #1b3b50;
+  border-radius: 10px;
+  background: #071521;
+  box-shadow: 0 5px 16px #0003;
+}
+
+/* Live monitor section */
+.network-data-monitor {
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid #1b3b50;
+}
+
+.network-data-monitor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+
+.network-monitor-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.network-monitor-node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 11px;
+  border: 1px solid #1b3b50;
+  border-radius: 7px;
+  background: #091a28;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.network-monitor-node:hover {
+  border-color: #28617b;
+  background: #0b2030;
+}
+
+.network-monitor-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #24516a;
+  border-radius: 6px;
+  background: #0b2232;
+  color: #42c5e8;
+  font-size: 16px;
+}
+
+.network-monitor-node strong {
+  color: #e5f1fa;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.network-monitor-node small {
+  margin-top: 4px;
+  color: #8da8ba;
+  font-size: 11px;
+}
+
+.network-monitor-connector {
+  height: 12px;
+  width: 1px;
+  margin-left: 26px;
+  background: #28617a;
+}
+
+.network-monitor-footer {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid #1b3b50;
+  font-size: 8px;
+  letter-spacing: 0.8px;
+}
+
+/* Make the map and panels responsive */
+@media (max-width: 1100px) {
+  .network-command-layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .network-command-right {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .network-center-column .network-map-container {
+    height: 620px;
+    min-height: 500px;
+  }
+}
+
+@media (max-width: 700px) {
+  .network-command-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .network-center-column .network-map-container {
+    height: 65vh;
+    min-height: 420px;
+    flex: none;
+  }
+
+  .network-command-right {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .network-command-left {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* ==========================================================
+   TRACEX — SELECTED NODE INVESTIGATION PANEL
+   Premium, clean and structured design
+========================================================== */
+
+.network-details {
+  position: relative;
+  width: 100%;
+  margin-top: 22px;
+  padding: 0;
+
+  overflow: hidden;
+  border: 1px solid #24465b;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    #091927 0%,
+    #06121e 100%
+  );
+
+  box-shadow: 0 8px 24px #0004;
+}
+
+/* Header */
+
+.network-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  min-height: 76px;
+  padding: 16px 20px;
+
+  border-bottom: 1px solid #1b3548;
+  background: #0a1b29;
+}
+
+.network-details-header > div {
+  min-width: 0;
+}
+
+.network-details-header span {
+  display: block;
+  margin-bottom: 6px;
+
+  color: #43c3e6;
+  font: 600 10px Orbitron, Rajdhani, sans-serif;
+  letter-spacing: 1.5px;
+}
+
+.network-details-header h2 {
+  margin: 0;
+
+  color: #f0f6fc;
+  font: 700 23px Rajdhani, Arial, sans-serif;
+  letter-spacing: 0.2px;
+}
+
+.network-details-header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  border: 1px solid #294a60;
+  border-radius: 8px;
+
+  background: #0b1d2b;
+  color: #9eb9cb;
+
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.network-details-header button:hover {
+  border-color: #39b6dc;
+  background: #10283a;
+  color: #55d2f2;
+}
+
+/* Information grid */
+
+.network-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: 0;
+
+  padding: 8px 20px 14px;
+}
+
+/* Individual information fields */
+
+.network-details-grid > div {
+  min-width: 0;
+  min-height: 75px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  padding: 13px 16px 13px 0;
+
+  border-bottom: 1px solid #1a3548;
+}
+
+.network-details-grid > div:nth-child(even) {
+  padding-left: 26px;
+  border-left: 1px solid #1a3548;
+}
+
+.network-details-grid label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #49bfe1;
+  font: 600 10px Orbitron, Rajdhani, sans-serif;
+  letter-spacing: 0.9px;
+}
+
+.network-details-grid strong {
+  display: block;
+  max-width: 100%;
+
+  color: #e1edf6;
+  font: 600 14px Rajdhani, Arial, sans-serif;
+
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.network-details-grid code {
+  max-width: 100%;
+
+  color: #a9d9ed;
+  font: 500 12px/1.7 'JetBrains Mono', monospace;
+
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* Risk badge */
+
+.network-details-grid .risk-badge,
+.network-details-grid .risk-medium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 25px;
+  padding: 4px 13px;
+
+  border: 1px solid #d99524;
+  border-radius: 20px;
+
+  background: #f2a313;
+  color: #171005;
+
+  font: 700 10px Orbitron, sans-serif;
+  letter-spacing: 0.5px;
+}
+
+/* Responsive tablet */
+
+@media (max-width: 768px) {
+  .network-details {
+    margin-top: 16px;
+  }
+
+  .network-details-header {
+    padding: 14px 15px;
+  }
+
+  .network-details-grid {
+    padding: 7px 15px 12px;
+  }
+
+  .network-details-grid > div:nth-child(even) {
+    padding-left: 15px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
+  .network-details-header {
+    min-height: 68px;
+  }
+
+  .network-details-header h2 {
+    font-size: 20px;
+  }
+
+  .network-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px 15px 12px;
+  }
+
+  .network-details-grid > div,
+  .network-details-grid > div:nth-child(even) {
+    min-height: 66px;
+    padding: 12px 0;
+    border-left: none;
+  }
+
+  .network-details-grid label {
+    font-size: 9px;
+  }
+
+  .network-details-grid strong {
+    font-size: 13px;
+  }
+
+  .network-details-grid code {
     font-size: 11px;
   }
+}
 
-  .network-custom-controls {
-    right: 10px;
-    bottom: 130px;
-  }
+/* Network Graph heading refinement */
+.network-header h1 {
+  font-family: Orbitron, Rajdhani, sans-serif;
+  font-size: clamp(27px, 2.5vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+  color: #edf4fc;
+  margin-bottom: 7px;
+  text-shadow: none;
+}
 
-  .network-custom-controls button {
-    width: 36px;
-    height: 36px;
-  }
-
-  .network-next-level {
-    right: 10px;
-    bottom: 12px;
-    max-width: 42%;
-    padding: 8px 9px;
-    font-size: 11px;
+/* Mobile heading */
+@media (max-width: 600px) {
+  .network-header h1 {
+    font-size: 25px;
+    letter-spacing: -0.8px;
   }
 }
