@@ -1023,81 +1023,36 @@ export default function NetworkGraph({
      rendered the same transactions.
   ======================================================= */
 
-  const arcLayer = useMemo(() => {
 
-    return new ArcLayer({
+const arcLayer = useMemo(() => {
+  return new ArcLayer({
+    id: "transaction-arcs",
+    data: deckPaths,
 
-      id:
-        "transaction-arcs",
+    getSourcePosition: (d) => d.sourcePosition,
+    getTargetPosition: (d) => d.targetPosition,
 
-      data:
-        deckPaths,
+    // Muted cyan and soft red instead of bright neon
+    getSourceColor: [38, 157, 190, 75],
+    getTargetColor: [190, 91, 105, 85],
 
+    // Thinner transaction paths
+    getWidth: 0.75,
+    widthUnits: "pixels",
+    widthMinPixels: 0.7,
+    widthMaxPixels: 1.1,
 
-      getSourcePosition:
-        (d) =>
-          d.sourcePosition,
+    greatCircle: false,
+    getHeight: 0,
 
+    pickable: true,
 
-      getTargetPosition:
-        (d) =>
-          d.targetPosition,
-
-
-      getSourceColor:
-        [34, 211, 238, 220],
-
-
-      getTargetColor:
-        [255, 107, 107, 220],
-
-
-      getWidth:
-        1.5,
-
-
-      widthUnits:
-        "pixels",
-
-
-      widthMinPixels:
-        1,
-
-
-      widthMaxPixels:
-        2,
-
-
-      /*
-        Keep the transaction path flat.
-
-        greatCircle false:
-        direct projected connection.
-
-        getHeight 0:
-        no raised/3D arc.
-      */
-
-      greatCircle:
-        false,
-
-
-      getHeight:
-        0,
-
-
-      pickable:
-        true,
-
-
-      parameters: {
-        depthTest:
-          false,
-      },
-
-    });
-
-  }, [deckPaths]);
+    parameters: {
+      depthTest: false,
+      blend: true,
+    },
+  });
+}, [deckPaths]);
 
 
   /* =======================================================
@@ -1551,6 +1506,65 @@ export default function NetworkGraph({
           MAIN GRAPH PANEL
       ================================================= */}
 
+      <section className="network-command-layout">
+
+        {/* LEFT INVESTIGATION LAYERS */}
+        <aside className="network-command-left">
+          <div className="command-panel-heading">
+            <span className="command-live-dot" />
+            INVESTIGATION LAYERS
+          </div>
+
+          <div className="command-section-label">NETWORK NODES</div>
+
+          <div className="command-layer-row">
+            <span className="command-dot suspicious-dot" />
+            <span>Investigated wallet</span>
+            <strong>{nodes.filter((node) => node.id === normalizeAddress(walletAddress)).length}</strong>
+          </div>
+
+          <div className="command-layer-row">
+            <span className="command-dot vasp-dot" />
+            <span>VASP / Exchange</span>
+            <strong>{nodes.filter((node) => node.type === "exchange").length}</strong>
+          </div>
+
+          <div className="command-layer-row">
+            <span className="command-dot path-dot" />
+            <span>Transaction nodes</span>
+            <strong>{nodes.length}</strong>
+          </div>
+
+          <div className="command-layer-row">
+            <span className="command-dot estimated-dot" />
+            <span>Estimated locations</span>
+            <strong>{nodes.filter((node) => node.source === "estimated").length}</strong>
+          </div>
+
+          <div className="command-divider" />
+
+          <div className="command-section-label">INVESTIGATION SUMMARY</div>
+
+          <div className="command-stat">
+            <span>Connected wallets</span>
+            <strong>{nodes.length}</strong>
+          </div>
+          <div className="command-stat">
+            <span>Transaction links</span>
+            <strong>{paths.length}</strong>
+          </div>
+          <div className="command-stat">
+            <span>Registered VASPs</span>
+            <strong>{vasps.length}</strong>
+          </div>
+
+          <div className="command-note">
+            Select a node on the map to inspect its available investigation details.
+          </div>
+        </aside>
+
+        {/* CENTRE MAP */}
+        <div className="network-center-column">
       <div className="network-panel">
 
 
@@ -2010,7 +2024,7 @@ export default function NetworkGraph({
 
             style={{
               width: "100%",
-              height: "600px",
+              height: "100%",
             }}
 
 
@@ -2360,7 +2374,138 @@ export default function NetworkGraph({
 
         </div>
 
+        </div>
+        </div>
+
+        {/* RIGHT INTELLIGENCE PANELS */}
+        <aside className="network-command-right">
+
+          <div className="command-intelligence-card">
+            <div className="command-panel-heading">NETWORK OVERVIEW</div>
+            <div className="command-overview-number">{nodes.length.toString().padStart(2, "0")}</div>
+            <div className="command-muted">Connected network nodes</div>
+            <div className="command-divider" />
+
+            <div className="command-stat">
+              <span>Transactions</span>
+              <strong>{transactions.length}</strong>
+            </div>
+            <div className="command-stat">
+              <span>Transaction paths</span>
+              <strong>{paths.length}</strong>
+            </div>
+            <div className="command-stat">
+              <span>VASP records</span>
+              <strong>{vasps.length}</strong>
+            </div>
+          </div>
+
+          <div className="command-intelligence-card">
+            <div className="command-panel-heading">WALLET INTELLIGENCE</div>
+
+            {selectedNode ? (
+              <>
+                <div className="command-selected-type">
+                  {selectedNode.vasp?.name || selectedNode.type || "Wallet"}
+                </div>
+                <code className="command-wallet-address">
+                  {shortAddress(selectedNode.address)}
+                </code>
+                <div className="command-stat">
+                  <span>Risk level</span>
+                  <RiskBadge riskLevel={selectedNode.vasp?.riskLevel || "unknown"} />
+                </div>
+                <div className="command-stat">
+                  <span>Location source</span>
+                  <strong>
+                    {selectedNode.source === "vasp"
+                      ? "VASP data"
+                      : selectedNode.source === "demo"
+                        ? "Demo data"
+                        : "Estimated"}
+                  </strong>
+                </div>
+                <div className="command-stat">
+                  <span>VASP links</span>
+                  <strong>{selectedVaspLinks ?? "—"}</strong>
+                </div>
+              </>
+            ) : (
+              <div className="command-empty-state">
+                <span className="command-empty-icon">◎</span>
+                <strong>No wallet selected</strong>
+                <p>Click a network node to view its available investigation details.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="command-intelligence-card command-data-card">
+            <div className="command-panel-heading">DATA STATUS</div>
+            <div className="command-stat">
+              <span>Transaction data</span>
+              <strong className={error ? "command-status-warning" : loading ? "" : "command-status-ok"}>
+                {error ? "Unavailable" : loading ? "Loading" : "Loaded"}
+              </strong>
+            </div>
+            <div className="command-stat">
+              <span>VASP records</span>
+              <strong className={vasps.length ? "command-status-ok" : ""}>
+                {vasps.length ? "Available" : "No records"}
+              </strong>
+            </div>
+
+<div className="network-data-monitor">
+  <div className="network-data-monitor-heading">
+    <span>LIVE DATA MONITOR</span>
+    <span className="network-monitor-live">
+      <i></i> MONITORING
+    </span>
+  </div>
+
+  <div className="network-monitor-flow">
+    <div className="network-monitor-node">
+      <span className="network-monitor-icon">⌘</span>
+      <div>
+        <strong>Transaction Feed</strong>
+        <small>Blockchain activity</small>
       </div>
+      <span className="network-monitor-indicator"></span>
+    </div>
+
+    <div className="network-monitor-connector"></div>
+
+    <div className="network-monitor-node">
+      <span className="network-monitor-icon">◇</span>
+      <div>
+        <strong>VASP Directory</strong>
+        <small>Exchange records</small>
+      </div>
+      <span className="network-monitor-indicator"></span>
+    </div>
+
+    <div className="network-monitor-connector"></div>
+
+    <div className="network-monitor-node">
+      <span className="network-monitor-icon">◎</span>
+      <div>
+        <strong>Risk Analysis</strong>
+        <small>Investigation engine</small>
+      </div>
+      <span className="network-monitor-indicator network-monitor-idle"></span>
+    </div>
+  </div>
+
+  <div className="network-monitor-footer">
+    <span>TRACEX INTELLIGENCE CORE</span>
+    <span>DATA PIPELINE</span>
+  </div>
+</div>
+
+          </div>
+
+        </aside>
+
+      </section>
 
 
       {/* =================================================

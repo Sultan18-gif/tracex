@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const {
   db,
   adminAuth,
-} = require("../firebase");
+} = global.__tracexFirebase || {};
 
 /* =========================================================
    HELPERS

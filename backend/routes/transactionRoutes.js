@@ -10,125 +10,12 @@ const {
 
 const {
   db,
-  adminAuth,
-} = require("../firebase");
+} = global.__tracexFirebase || {};
+const {
+  requireInvestigator,
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
-
-
-// ============================================================
-// ONLY THIS FIREBASE ACCOUNT CAN EDIT / DELETE
-// ============================================================
-
-const INVESTIGATOR_EMAIL =
-  "investigator@gmail.com";
-
-
-// ============================================================
-// AUTHENTICATION + INVESTIGATOR AUTHORIZATION
-// ============================================================
-
-async function requireInvestigator(
-  req,
-  res,
-  next
-) {
-  try {
-
-    // --------------------------------------------------------
-    // Firebase Admin must be configured
-    // --------------------------------------------------------
-
-    if (!adminAuth) {
-      return res.status(503).json({
-        error:
-          "Firebase Admin authentication is not configured.",
-      });
-    }
-
-
-    // --------------------------------------------------------
-    // Read Authorization header
-    // --------------------------------------------------------
-
-    const authHeader =
-      req.headers.authorization || "";
-
-    if (
-      !authHeader.startsWith(
-        "Bearer "
-      )
-    ) {
-      return res.status(401).json({
-        error:
-          "Authentication required.",
-      });
-    }
-
-
-    // --------------------------------------------------------
-    // Extract Firebase ID token
-    // --------------------------------------------------------
-
-    const idToken =
-      authHeader.substring(7);
-
-
-    // --------------------------------------------------------
-    // Verify Firebase token
-    // --------------------------------------------------------
-
-    const decodedToken =
-      await adminAuth.verifyIdToken(
-        idToken
-      );
-
-
-    // --------------------------------------------------------
-    // Verify email
-    // --------------------------------------------------------
-
-    const email =
-      String(
-        decodedToken.email || ""
-      )
-        .trim()
-        .toLowerCase();
-
-
-    if (
-      email !==
-      INVESTIGATOR_EMAIL
-    ) {
-      return res.status(403).json({
-        error:
-          "Access denied. Only the investigator account can edit or delete transactions.",
-      });
-    }
-
-
-    // --------------------------------------------------------
-    // Store verified Firebase user
-    // --------------------------------------------------------
-
-    req.user = decodedToken;
-
-    next();
-
-  } catch (error) {
-
-    console.error(
-      "Investigator authentication failed:",
-      error
-    );
-
-    return res.status(401).json({
-      error:
-        "Invalid or expired Firebase authentication token.",
-    });
-  }
-}
-
 
 // ============================================================
 // READ / ANALYSIS ROUTES

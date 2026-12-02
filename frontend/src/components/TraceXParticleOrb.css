@@ -1,0 +1,136 @@
+/* TRACEX nested particle globe — cool blue/cyan palette from theme.css */
+.tx-particle-orb {
+  position: relative;
+  display: block;
+  width: min(680px, 58vw);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+  overflow: visible;
+  isolation: isolate;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  background: transparent;
+  filter: drop-shadow(0 0 30px rgba(22, 140, 255, 0.12));
+  will-change: transform, opacity;
+}
+
+.tx-particle-orb::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 5%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(22, 140, 255, 0.11) 0%,
+    rgba(72, 217, 255, 0.045) 42%,
+    transparent 72%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+.tx-particle-orb__canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  outline: none;
+}
+
+.tx-particle-orb__canvas.is-dragging,
+.tx-particle-orb:active {
+  cursor: grabbing;
+}
+
+.tx-hero-orb-area {
+  position: relative;
+  width: 100%;
+  min-height: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--tx-bg, #030711);
+  isolation: isolate;
+}
+
+.tx-hero-orb-area::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: min(780px, 75vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(22, 140, 255, 0.08) 0%,
+    rgba(72, 217, 255, 0.025) 48%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+.tx-hero-orb-area > .tx-particle-orb {
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .tx-particle-orb:hover {
+    filter: drop-shadow(0 0 28px rgba(72, 217, 255, 0.2));
+  }
+}
+
+@media (max-width: 900px) {
+  .tx-particle-orb { width: min(620px, 78vw); }
+  .tx-hero-orb-area { min-height: 560px; }
+}
+
+@media (max-width: 600px) {
+  .tx-particle-orb { width: min(96vw, 520px); }
+  .tx-hero-orb-area { min-height: 430px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-particle-orb { filter: none; }
+}
+/* =========================================
+   TRACEX MOUSE AND TOUCH INTERACTION
+========================================= */
+
+.tx-particle-orb {
+  position: relative;
+  pointer-events: auto;
+  cursor: grab;
+  isolation: isolate;
+}
+
+.tx-particle-orb__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  pointer-events: auto;
+
+  cursor: grab;
+
+  touch-action: none;
+  overscroll-behavior: contain;
+
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tx-particle-orb__canvas.is-dragging {
+  cursor: grabbing;
+}

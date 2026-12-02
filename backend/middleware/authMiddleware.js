@@ -1,4 +1,13 @@
-const { adminAuth } = require("../firebase");
+const { adminAuth } = global.__tracexFirebase || {};
+
+// The investigator account is the only account allowed to change or remove
+// persisted investigation records. It can be overridden for a different
+// deployment without exposing the value to the browser.
+const INVESTIGATOR_EMAIL = String(
+  process.env.INVESTIGATOR_EMAIL || "investigator@gmail.com"
+)
+  .trim()
+  .toLowerCase();
 
 /**
  * Verify a Firebase ID token.
@@ -92,6 +101,55 @@ async function requireEditor(req, res, next) {
   }
 }
 
+/**
+ * Allow only the designated Firebase Authentication account to edit or delete
+ * records. This verifies an ID token on the server; the client cannot grant
+ * itself access merely by changing its UI or email field.
+ */
+async function requireInvestigator(req, res, next) {
+  try {
+    if (!adminAuth) {
+      return res.status(503).json({
+        error: "Firebase Authentication is unavailable.",
+      });
+    }
+
+    const authHeader = req.headers.authorization || "";
+
+    if (!authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        error: "Authentication required.",
+      });
+    }
+
+    const idToken = authHeader.substring(7).trim();
+
+    if (!idToken) {
+      return res.status(401).json({
+        error: "Authentication token is missing.",
+      });
+    }
+
+    const decodedToken = await adminAuth.verifyIdToken(idToken);
+    const email = String(decodedToken.email || "").trim().toLowerCase();
+
+    if (email !== INVESTIGATOR_EMAIL) {
+      return res.status(403).json({
+        error: "Access denied. Only the investigator account can edit or delete records.",
+      });
+    }
+
+    req.user = decodedToken;
+    next();
+  } catch (error) {
+    console.error("Investigator authentication failed:", error.message);
+
+    return res.status(401).json({
+      error: "Invalid or expired authentication token.",
+    });
+  }
+}
+
 
 /**
  * Protect mutations while leaving GET requests available.
@@ -116,5 +174,6 @@ async function protectMutations(req, res, next) {
 module.exports = {
   requireAuth,
   requireEditor,
+  requireInvestigator,
   protectMutations,
 };

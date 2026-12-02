@@ -1,4 +1,4 @@
-const { db } = require("../firebase");
+const { db } = global.__tracexFirebase || {};
 const axios = require("axios");
 
 const VASP_COLLECTION = "vasps";

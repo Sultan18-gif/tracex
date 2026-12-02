@@ -1,11 +1,13 @@
 const express = require("express");
 const crypto = require("crypto");
 
-const firebaseModule = require("../firebase.js");
+const firebaseModule = global.__tracexFirebase || {};
 
 const {
   db,
+  adminAuth,
   configurationError,
+  configurationSource,
   FIREBASE_INIT_VERSION,
 } = firebaseModule;
 
@@ -35,17 +37,6 @@ router.get("/test", (req, res) => {
 ===================================================== */
 
 router.get("/firebase-status", (req, res) => {
-  let firebaseModulePath = null;
-  let firebaseModuleKeys = [];
-  let firebaseResolveError = null;
-
-  try {
-    firebaseModulePath = require.resolve("../firebase");
-    firebaseModuleKeys = Object.keys(firebaseModule);
-  } catch (error) {
-    firebaseResolveError = error.message;
-  }
-
   res.set(
     "Cache-Control",
     "no-store, no-cache, must-revalidate, proxy-revalidate"
@@ -58,27 +49,26 @@ router.get("/firebase-status", (req, res) => {
 
     diagnosticVersion: "FIREBASE-DIAGNOSTIC-V1",
 
-    firebaseModulePath,
-    firebaseModuleKeys,
-    firebaseResolveError,
+    firebaseModulePath: "server-entrypoint",
+    firebaseModuleKeys: Object.keys(firebaseModule),
+    firebaseResolveError: null,
 
     firebaseInitVersion: FIREBASE_INIT_VERSION || null,
 
     firestoreAvailable: Boolean(db),
+    firebaseAuthAvailable: Boolean(adminAuth),
     dbType: typeof db,
-
+    credentialSource: configurationSource || null,
     firebaseServiceAccountBase64Present: Boolean(
       process.env.FIREBASE_SERVICE_ACCOUNT_KEY_BASE64
     ),
-
     firebaseServiceAccountJsonPresent: Boolean(
       process.env.FIREBASE_SERVICE_ACCOUNT_KEY
     ),
-
     firebaseAdminKeyPresent: Boolean(
       process.env.FIREBASE_ADMIN_KEY
     ),
-
+    runtimeEnvironment: process.env.VERCEL_ENV || "local",
     configurationError: configurationError || null,
   });
 });
@@ -89,36 +79,73 @@ router.get("/firebase-status", (req, res) => {
 
 const rpName = "TraceX";
 
+function parseOrigin(value, source) {
+  try {
+    const url = new URL(value);
+
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      throw new Error("unsupported protocol");
+    }
+
+    return url.origin;
+  } catch {
+    const error = new Error(`${source} must be a valid HTTP(S) origin.`);
+    error.statusCode = 400;
+    throw error;
+  }
+}
+
 function getWebAuthnContext(req) {
   const forwardedHost =
     req.get("x-forwarded-host") ||
     req.get("host");
 
   const forwardedProto =
-    req.get("x-forwarded-proto") ||
-    req.protocol;
+    (req.get("x-forwarded-proto") || req.protocol || "https")
+      .split(",")[0]
+      .trim();
 
-  const refererOrigin = req.get("referer")
-    ? new URL(req.get("referer")).origin
+  const requestOriginValue =
+    req.get("origin") ||
+    req.get("referer") ||
+    null;
+
+  const requestOrigin = requestOriginValue
+    ? parseOrigin(requestOriginValue, "Request origin")
     : null;
 
-  const configuredOrigin =
-    req.get("origin") ||
-    refererOrigin ||
-    process.env.PUBLIC_APP_URL ||
-    (
+  const configuredOrigin = process.env.PUBLIC_APP_URL?.trim()
+    ? parseOrigin(process.env.PUBLIC_APP_URL, "PUBLIC_APP_URL")
+    : null;
+
+  if (
+    configuredOrigin &&
+    requestOrigin &&
+    configuredOrigin !== requestOrigin
+  ) {
+    const error = new Error(
+      "This WebAuthn request did not come from the configured application origin."
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const origin =
+    configuredOrigin ||
+    requestOrigin ||
+    parseOrigin(
       forwardedHost
         ? `${forwardedProto}://${forwardedHost}`
-        : "http://localhost:5173"
+        : "http://localhost:5173",
+      "Request host"
     );
 
-  const origin = new URL(configuredOrigin).origin;
+  const rpID = process.env.WEBAUTHN_RP_ID?.trim() ||
+    new URL(origin).hostname;
 
   return {
     origin,
-    rpID:
-      process.env.WEBAUTHN_RP_ID ||
-      new URL(origin).hostname,
+    rpID,
   };
 }
 
@@ -149,6 +176,59 @@ const getUserDocumentId = (email) =>
     .createHash("sha256")
     .update(email.trim().toLowerCase())
     .digest("hex");
+
+async function requireFirebaseUser(req, email) {
+  if (!adminAuth) {
+    const error = new Error(
+      "Firebase Authentication is unavailable. Configure Firebase Admin credentials."
+    );
+    error.statusCode = 503;
+    throw error;
+  }
+
+  const authorization = req.get("authorization") || "";
+
+  if (!authorization.startsWith("Bearer ")) {
+    const error = new Error(
+      "Sign in again before registering Windows Hello."
+    );
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const token = authorization.slice("Bearer ".length).trim();
+
+  if (!token) {
+    const error = new Error(
+      "Sign in again before registering Windows Hello."
+    );
+    error.statusCode = 401;
+    throw error;
+  }
+
+  let user;
+
+  try {
+    user = await adminAuth.verifyIdToken(token);
+  } catch (verificationError) {
+    const error = new Error(
+      "Your Firebase session has expired. Sign in again before registering Windows Hello."
+    );
+    error.statusCode = 401;
+    throw error;
+  }
+  const tokenEmail = String(user.email || "").trim().toLowerCase();
+
+  if (!tokenEmail || tokenEmail !== email.trim().toLowerCase()) {
+    const error = new Error(
+      "The signed-in Firebase account does not match this email address."
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return user;
+}
 
 /* =====================================================
    LOAD USER
@@ -236,7 +316,14 @@ router.post("/register/options", async (req, res) => {
       });
     }
 
+    const firebaseUser = await requireFirebaseUser(req, email);
     const { reference, user } = await loadUser(email, true);
+
+    if (user.firebaseUid && user.firebaseUid !== firebaseUser.uid) {
+      return res.status(403).json({
+        error: "This Windows Hello profile belongs to another Firebase account.",
+      });
+    }
 
     const options = await generateRegistrationOptions({
       rpName,
@@ -263,6 +350,7 @@ router.post("/register/options", async (req, res) => {
 
     await reference.set(
       {
+        firebaseUid: firebaseUser.uid,
         currentRegistrationOptions:
           makeFirestoreSafeOptions(options),
       },
@@ -296,11 +384,18 @@ router.post("/register/verify", async (req, res) => {
       });
     }
 
+    const firebaseUser = await requireFirebaseUser(req, email);
     const { reference, user } = await loadUser(email);
 
     if (!user || !user.currentRegistrationOptions) {
       return res.status(400).json({
         error: "Registration session not found",
+      });
+    }
+
+    if (user.firebaseUid && user.firebaseUid !== firebaseUser.uid) {
+      return res.status(403).json({
+        error: "This Windows Hello profile belongs to another Firebase account.",
       });
     }
 
@@ -345,6 +440,7 @@ router.post("/register/verify", async (req, res) => {
 
     await reference.set(
       {
+        firebaseUid: firebaseUser.uid,
         passkeys: [
           ...(user.passkeys || []),
           passkey,
@@ -526,4 +622,4 @@ router.post("/login/verify", async (req, res) => {
   }
 });
 
-module.exports = router; 
+module.exports = router;

@@ -4,401 +4,116 @@ const {
   getApps,
   getApp,
 } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 
-const {
-  getFirestore,
-} = require("firebase-admin/firestore");
-
-const {
-  getAuth,
-} = require("firebase-admin/auth");
-
-const FIREBASE_INIT_VERSION =
-  "TRACEX-FIREBASE-FIX-2026-10-09-V3";
+/* Server-only Firebase Admin setup. Browser Firebase settings live separately
+ * in frontend/src/firebase.js and do not have privileged Firestore access. */
+const FIREBASE_INIT_VERSION = "TRACEX-FIREBASE-V6";
 
 let db = null;
 let adminAuth = null;
 let configurationError = null;
+let configurationSource = null;
 
+function parseServiceAccount(value, variableName, encoded = false) {
+  try {
+    return JSON.parse(
+      encoded ? Buffer.from(value, "base64").toString("utf8") : value
+    );
+  } catch (error) {
+    const format = encoded ? "base64-encoded JSON" : "JSON";
+    throw new Error(`${variableName} must contain valid ${format}: ${error.message}`);
+  }
+}
 
-/*
-=====================================================
-LOAD FIREBASE SERVICE ACCOUNT
-=====================================================
-*/
+function buildServiceAccountFromFields() {
+  const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.trim();
+
+  if (!projectId && !clientEmail && !privateKey) return null;
+
+  if (!projectId || !clientEmail || !privateKey) {
+    throw new Error(
+      "FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY must all be set."
+    );
+  }
+
+  return {
+    type: "service_account",
+    project_id: projectId,
+    client_email: clientEmail,
+    private_key: privateKey.replace(/\\n/g, "\n"),
+  };
+}
 
 function loadServiceAccount() {
+  const base64 = process.env.FIREBASE_SERVICE_ACCOUNT_KEY_BASE64?.trim();
+  if (base64) {
+    configurationSource = "FIREBASE_SERVICE_ACCOUNT_KEY_BASE64";
+    return parseServiceAccount(base64, configurationSource, true);
+  }
 
-  const base64Key =
-    process.env.FIREBASE_SERVICE_ACCOUNT_KEY_BASE64?.trim();
-
-  const jsonKey =
-    process.env.FIREBASE_SERVICE_ACCOUNT_KEY?.trim();
-
-
-  /*
-  ---------------------------------------------------
-  OPTION 1: BASE64
-  ---------------------------------------------------
-  */
-
-  if (base64Key) {
-
-    console.log(
-      "FIREBASE: BASE64 environment variable detected."
-    );
-
-    try {
-
-      const decodedJson =
-        Buffer
-          .from(base64Key, "base64")
-          .toString("utf8");
-
-      const serviceAccount =
-        JSON.parse(decodedJson);
-
-
-      console.log(
-        "FIREBASE: BASE64 credentials decoded successfully."
-      );
-
-      console.log(
-        "FIREBASE: Project:",
-        serviceAccount.project_id
-      );
-
-
-      return serviceAccount;
-
-    } catch (error) {
-
-      throw new Error(
-        "FIREBASE_SERVICE_ACCOUNT_KEY_BASE64 is invalid: " +
-        error.message
-      );
+  for (const variableName of [
+    "FIREBASE_SERVICE_ACCOUNT_KEY",
+    "FIREBASE_ADMIN_KEY",
+  ]) {
+    const value = process.env[variableName]?.trim();
+    if (value) {
+      configurationSource = variableName;
+      return parseServiceAccount(value, variableName);
     }
   }
 
-
-  /*
-  ---------------------------------------------------
-  OPTION 2: NORMAL JSON
-  ---------------------------------------------------
-  */
-
-  if (jsonKey) {
-
-    console.log(
-      "FIREBASE: JSON environment variable detected."
-    );
-
-    try {
-
-      const serviceAccount =
-        JSON.parse(jsonKey);
-
-
-      console.log(
-        "FIREBASE: JSON credentials parsed successfully."
-      );
-
-      console.log(
-        "FIREBASE: Project:",
-        serviceAccount.project_id
-      );
-
-
-      return serviceAccount;
-
-    } catch (error) {
-
-      throw new Error(
-        "FIREBASE_SERVICE_ACCOUNT_KEY is invalid JSON: " +
-        error.message
-      );
-    }
+  const fieldAccount = buildServiceAccountFromFields();
+  if (fieldAccount) {
+    configurationSource = "FIREBASE_PROJECT_ID/FIREBASE_CLIENT_EMAIL/FIREBASE_PRIVATE_KEY";
+    return fieldAccount;
   }
-
-
-  /*
-  ---------------------------------------------------
-  NO CREDENTIALS
-  ---------------------------------------------------
-  */
 
   throw new Error(
-    "No Firebase service-account credentials found. " +
-    "Configure FIREBASE_SERVICE_ACCOUNT_KEY_BASE64 " +
-    "or FIREBASE_SERVICE_ACCOUNT_KEY."
+    "Firebase Admin credentials are missing. Set FIREBASE_SERVICE_ACCOUNT_KEY_BASE64, FIREBASE_SERVICE_ACCOUNT_KEY, FIREBASE_ADMIN_KEY, or the three FIREBASE_* field variables."
   );
 }
 
-
-/*
-=====================================================
-VALIDATE SERVICE ACCOUNT
-=====================================================
-*/
-
-function validateServiceAccount(
-  serviceAccount
-) {
-
-  if (!serviceAccount) {
-    throw new Error(
-      "Firebase service account is empty."
-    );
+function validateServiceAccount(serviceAccount) {
+  if (!serviceAccount || serviceAccount.type !== "service_account") {
+    throw new Error("Firebase service account must have type service_account.");
   }
 
-
-  if (
-    serviceAccount.type !==
-    "service_account"
-  ) {
-
-    throw new Error(
-      "Firebase service account has invalid type."
-    );
+  for (const property of ["project_id", "client_email", "private_key"]) {
+    if (!serviceAccount[property]) {
+      throw new Error(`Firebase service account is missing ${property}.`);
+    }
   }
-
-
-  if (!serviceAccount.project_id) {
-
-    throw new Error(
-      "Firebase service account is missing project_id."
-    );
-  }
-
-
-  if (!serviceAccount.client_email) {
-
-    throw new Error(
-      "Firebase service account is missing client_email."
-    );
-  }
-
-
-  if (!serviceAccount.private_key) {
-
-    throw new Error(
-      "Firebase service account is missing private_key."
-    );
-  }
-
-
-  return true;
 }
-
-
-/*
-=====================================================
-INITIALIZE FIREBASE ADMIN
-=====================================================
-*/
 
 try {
+  const serviceAccount = loadServiceAccount();
+  validateServiceAccount(serviceAccount);
 
-  console.log(
-    "=============================================="
-  );
-
-  console.log(
-    "TRACE X FIREBASE INITIALIZATION"
-  );
-
-  console.log(
-    "VERSION:",
-    FIREBASE_INIT_VERSION
-  );
-
-  console.log(
-    "BASE64 ENV PRESENT:",
-    Boolean(
-      process.env.FIREBASE_SERVICE_ACCOUNT_KEY_BASE64
-    )
-  );
-
-  console.log(
-    "JSON ENV PRESENT:",
-    Boolean(
-      process.env.FIREBASE_SERVICE_ACCOUNT_KEY
-    )
-  );
-
-  console.log(
-    "=============================================="
-  );
-
-
-  /*
-  Load credentials
-  */
-
-  const serviceAccount =
-    loadServiceAccount();
-
-
-  /*
-  Validate credentials
-  */
-
-  validateServiceAccount(
-    serviceAccount
-  );
-
-
-  console.log(
-    "FIREBASE: Credentials validated."
-  );
-
-  console.log(
-    "FIREBASE PROJECT:",
-    serviceAccount.project_id
-  );
-
-  console.log(
-    "FIREBASE CLIENT:",
-    serviceAccount.client_email
-  );
-
-
-  /*
-  Create/reuse Firebase Admin app
-  */
-
-  let app;
-
-  if (getApps().length === 0) {
-
-    console.log(
-      "FIREBASE: Creating Admin app..."
-    );
-
-    app = initializeApp({
-      credential:
-        cert(serviceAccount),
-    });
-
-  } else {
-
-    console.log(
-      "FIREBASE: Existing Admin app found."
-    );
-
-    app = getApp();
-  }
-
-
-  console.log(
-    "FIREBASE: Admin app initialized:",
-    app.name
-  );
-
-
-  /*
-  Initialize Firestore
-  */
+  const app = getApps().length
+    ? getApp()
+    : initializeApp({ credential: cert(serviceAccount) });
 
   db = getFirestore(app);
+  adminAuth = getAuth(app);
 
-
-  console.log(
-    "FIREBASE: Firestore object created."
-  );
-
-
-  /*
-  Initialize Firebase Admin Auth
-  */
-
-  adminAuth =
-    getAuth(app);
-
-
-  console.log(
-    "FIREBASE: Admin Auth initialized."
-  );
-
-
-  /*
-  SUCCESS
-  */
-
-  console.log(
-    "=============================================="
-  );
-
-  console.log(
-    "FIREBASE ADMIN INITIALIZATION SUCCESS"
-  );
-
-  console.log(
-    "PROJECT:",
-    serviceAccount.project_id
-  );
-
-  console.log(
-    "FIRESTORE READY:",
-    Boolean(db)
-  );
-
-  console.log(
-    "AUTH READY:",
-    Boolean(adminAuth)
-  );
-
-  console.log(
-    "VERSION:",
-    FIREBASE_INIT_VERSION
-  );
-
-  console.log(
-    "=============================================="
-  );
-
-
+  console.info("Firebase Admin initialized", {
+    projectId: serviceAccount.project_id,
+    credentialSource: configurationSource,
+    version: FIREBASE_INIT_VERSION,
+  });
 } catch (error) {
-
-  configurationError =
-    error?.stack ||
-    error?.message ||
-    String(error);
-
-
-  console.error(
-    "=============================================="
-  );
-
-  console.error(
-    "FIREBASE ADMIN INITIALIZATION FAILED"
-  );
-
-  console.error(
-    configurationError
-  );
-
-  console.error(
-    "=============================================="
-  );
-
+  configurationError = error instanceof Error ? error.message : String(error);
+  console.error("Firebase Admin initialization failed:", configurationError);
 }
 
-
-/*
-=====================================================
-EXPORT
-=====================================================
-*/
-
 module.exports = {
-
   db,
-
   adminAuth,
-
   configurationError,
-
+  configurationSource,
   FIREBASE_INIT_VERSION,
-
 };

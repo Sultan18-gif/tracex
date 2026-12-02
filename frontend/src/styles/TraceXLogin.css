@@ -1,0 +1,3326 @@
+/* ==========================================
+   TRACEX — COMPLETE UPDATED STYLESHEET
+   Login information and card closer together
+   ========================================== */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.login-page.cs-login-screen,
+.login-page.cs-login-screen *,
+.login-page.cs-login-screen *::before,
+.login-page.cs-login-screen *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   GLOBAL BACKGROUND
+   ========================================== */
+
+.login-page.cs-login-screen {
+  --tx-bg: #030711;
+  --tx-blue: #168cff;
+  --tx-cyan: #48d9ff;
+  --tx-text: #f4f8ff;
+  --tx-muted: #8e9db2;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--tx-text);
+  background:
+    radial-gradient(
+      ellipse at 12% 20%,
+      rgba(0, 102, 255, 0.14),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 88% 78%,
+      rgba(0, 204, 255, 0.10),
+      transparent 40%
+    ),
+    var(--tx-bg);
+}
+
+.login-page.cs-login-screen .login-background-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      rgba(81, 157, 255, 0.055) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(81, 157, 255, 0.055) 1px,
+      transparent 1px
+    );
+  background-size: 40px 40px;
+  animation: tx-grid-drift 24s linear infinite;
+}
+
+.login-page.cs-login-screen::before,
+.login-page.cs-login-screen::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.login-page.cs-login-screen::before {
+  top: 5%;
+  left: -150px;
+  background: rgba(0, 91, 255, 0.17);
+  animation: tx-light-float 12s ease-in-out infinite alternate;
+}
+
+.login-page.cs-login-screen::after {
+  right: -120px;
+  bottom: 3%;
+  background: rgba(0, 203, 255, 0.12);
+  animation: tx-light-float 15s ease-in-out infinite alternate-reverse;
+}
+
+/* ==========================================
+   LOGIN PAGE LAYOUT
+   LEFT: PROJECT INFORMATION
+   RIGHT: LOGIN CARD
+
+   Updated: less empty space between columns
+   ========================================== */
+
+.login-page.cs-login-screen:not(.tx-landing-page) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 0;
+}
+
+/* Consolidated desktop login layout */
+.login-page.cs-login-screen:not(.tx-landing-page) .login-container {
+  position: relative;
+  z-index: 1;
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr) 410px;
+  grid-template-areas:
+    "about card"
+    "footer card";
+
+  align-items: center;
+  justify-content: stretch;
+  column-gap: 28px;
+  row-gap: 0;
+
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px 7.5%;
+
+  animation: tx-login-enter 0.8s ease both;
+}
+
+/* Project information */
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-about {
+  grid-area: about;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 760px;
+  margin: 0;
+}
+
+/* Login card */
+.login-page.cs-login-screen:not(.tx-landing-page) .login-card {
+  grid-area: card;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 410px;
+  margin: 0;
+}
+
+/* Tablet and mobile */
+@media (max-width: 850px) {
+  .login-page.cs-login-screen:not(.tx-landing-page) .login-container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "about"
+      "card"
+      "footer";
+    gap: 26px;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .tx-login-about,
+  .login-page.cs-login-screen:not(.tx-landing-page) .login-card {
+    width: 100%;
+    max-width: 100%;
+    justify-self: stretch;
+  }
+}
+
+/* Hide duplicate branding on the login page */
+.login-page.cs-login-screen:not(.tx-landing-page) .login-brand {
+  display: none;
+}
+
+/* ==========================================
+   LOGO STYLING
+   ========================================== */
+
+.login-page.cs-login-screen .login-logo {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 0 18px;
+  border: 1px solid rgba(72, 190, 255, 0.65);
+  border-radius: 17px;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(
+    145deg,
+    #147cff,
+    #071a37 75%
+  );
+  box-shadow:
+    0 0 22px rgba(22, 140, 255, 0.35),
+    inset 0 0 18px rgba(91, 208, 255, 0.18);
+  animation: tx-logo-glow 4s ease-in-out infinite;
+}
+
+.login-page.cs-login-screen .login-brand h1 {
+  margin: 0;
+  color: #f5f9ff;
+  font-size: clamp(34px, 3.5vw, 46px);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.login-page.cs-login-screen .login-brand p {
+  margin: 10px 0 0;
+  color: var(--tx-muted);
+  font-size: 14px;
+}
+
+/* Project information base layout is defined once in the main login layout above. */
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-eyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #52d7ff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.19em;
+}
+
+/* EXTRA-LARGE LOGIN PAGE HEADING */
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-about h2 {
+  margin: 0 0 24px;
+  color: #f3f7ff;
+  font-size: clamp(54px, 5.1vw, 78px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-about h2 span {
+  background: linear-gradient(
+    90deg,
+    #d7f2ff 0%,
+    #56d2ff 45%,
+    #4388ff 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-description {
+  max-width: 540px;
+  margin: 0 0 20px;
+  color: #9eafc6;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Project feature list */
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-features {
+  display: grid;
+  gap: 14px;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(73, 179, 255, 0.28);
+  border-radius: 10px;
+  color: #6bdcff;
+  background: rgba(13, 75, 132, 0.22);
+  font-size: 21px;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-feature h3 {
+  margin: 1px 0 4px;
+  color: #eaf3ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-feature p {
+  margin: 0;
+  color: #8599b4;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Project information status */
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-login-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  color: #8397b1;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .tx-status-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #38d9a9;
+  box-shadow: 0 0 12px rgba(56, 217, 169, 0.55);
+}
+
+/* ==========================================
+   LOGIN CARD — RIGHT SIDE
+   ========================================== */
+
+.login-page.cs-login-screen:not(.tx-landing-page) .login-card {
+  grid-area: card;
+  align-self: center;
+  justify-self: start;
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(24px, 2.5vw, 32px);
+  overflow: hidden;
+  border: 1px solid rgba(108, 174, 255, 0.23);
+  border-radius: 4px;
+  background: linear-gradient(
+    145deg,
+    rgba(15, 27, 46, 0.96),
+    rgba(5, 11, 21, 0.98)
+  );
+  box-shadow:
+    0 25px 90px rgba(0, 0, 0, 0.48),
+    0 0 45px rgba(0, 111, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Top glowing line on login card */
+
+.login-page.cs-login-screen .cs-login-bar {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--tx-blue),
+    var(--tx-cyan),
+    transparent
+  );
+  box-shadow: 0 0 18px rgba(40, 164, 255, 0.8);
+}
+
+/* Login card heading */
+
+.login-page.cs-login-screen .login-card-header {
+  margin-bottom: 22px;
+}
+
+.login-page.cs-login-screen .login-card-header h2 {
+  margin: 0 0 9px;
+  color: var(--tx-text);
+  font-size: 25px;
+}
+
+.login-page.cs-login-screen .login-card-header p {
+  margin: 0;
+  color: var(--tx-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Inputs */
+
+.login-page.cs-login-screen .login-card input {
+  color: #f4f8ff;
+  background: rgba(3, 9, 19, 0.72);
+  border: 1px solid rgba(125, 163, 209, 0.25);
+  border-radius: 4px;
+}
+
+.login-page.cs-login-screen .login-card input:focus {
+  outline: none;
+  border-color: rgba(43, 164, 255, 0.9);
+  box-shadow: 0 0 0 3px rgba(22, 140, 255, 0.13);
+}
+
+/* Primary login buttons */
+
+.login-page.cs-login-screen .login-primary-button {
+  color: #fff;
+  border: 1px solid rgba(100, 195, 255, 0.55);
+  border-radius: 4px;
+  background: linear-gradient(
+    105deg,
+    #0759d9,
+    #078fdd
+  );
+  box-shadow: 0 7px 25px rgba(0, 111, 255, 0.22);
+  transition: 0.2s ease;
+}
+
+.login-page.cs-login-screen .login-primary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 10px 32px rgba(0, 137, 255, 0.35);
+}
+
+/* Secondary buttons */
+
+.login-page.cs-login-screen .login-secondary-button {
+  color: #cfe6ff;
+  border: 1px solid rgba(104, 165, 228, 0.35);
+  border-radius: 4px;
+  background: rgba(12, 31, 54, 0.55);
+}
+
+.login-page.cs-login-screen .login-secondary-button:hover:not(:disabled) {
+  border-color: rgba(72, 190, 255, 0.7);
+  background: rgba(22, 100, 174, 0.2);
+}
+
+/* Divider */
+
+.login-page.cs-login-screen .login-divider {
+  color: #8294aa;
+}
+
+/* Security information */
+
+.login-page.cs-login-screen .login-security-info {
+  border: 1px solid rgba(83, 154, 225, 0.18);
+  border-radius: 12px;
+  background: rgba(10, 25, 43, 0.68);
+}
+
+.login-page.cs-login-screen .login-security-info strong {
+  color: #dcecff;
+}
+
+.login-page.cs-login-screen .login-security-info span {
+  color: #92a7bf;
+}
+
+/* Footer */
+
+.login-page.cs-login-screen:not(.tx-landing-page) .login-footer {
+  grid-area: footer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(120, 170, 230, 0.12);
+  color: #788ba3;
+  font-size: 11px;
+}
+
+.login-page.cs-login-screen:not(.tx-landing-page) .login-footer span:first-child {
+  color: #c4e4ff;
+  font-weight: 700;
+}
+
+/* ==========================================
+   LANDING PAGE — ORIGINAL STYLES PRESERVED
+   ========================================== */
+
+.login-page.cs-login-screen.tx-landing-page {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 75% 48%,
+      rgba(0, 132, 255, 0.11),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      #030b19,
+      #02070e 55%,
+      #00101a
+    );
+}
+
+.tx-landing-page .login-container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+.tx-landing-page .tx-hero {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Landing navigation */
+
+
+/* =================================
+   TRACEX PREMIUM NAVIGATION
+================================= */
+
+.tx-topbar {
+  width: 100%;
+  min-height: 108px;
+  padding: 10px clamp(24px, 5vw, 90px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+
+  background: rgba(3, 12, 25, 0.96);
+  border-bottom: 1px solid rgba(0, 190, 255, 0.22);
+
+  position: relative;
+  z-index: 100;
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+}
+
+/* LOGO + BRAND */
+
+.tx-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  text-decoration: none;
+  color: #edf8ff;
+}
+
+.tx-logo-image {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.tx-wordmark:hover .tx-logo-image {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 9px rgba(0, 195, 255, 0.4));
+}
+
+.tx-wordmark span {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #eaf7ff;
+}
+
+/* NAVIGATION LINKS */
+
+.tx-navigation {
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 3.5vw, 55px);
+}
+
+.tx-navigation a {
+  position: relative;
+  color: #a9bfd2;
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+
+  transition: color 0.25s ease;
+}
+
+.tx-navigation a:not(.tx-nav-signin)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -9px;
+  width: 0;
+  height: 2px;
+
+  background: #00cfff;
+  box-shadow: 0 0 10px #00bfff;
+
+  transition: width 0.25s ease;
+}
+
+.tx-navigation a:not(.tx-nav-signin):hover {
+  color: #ffffff;
+}
+
+.tx-navigation a:not(.tx-nav-signin):hover::after {
+  width: 100%;
+}
+
+/* SIGN IN BUTTON */
+
+.tx-navigation .tx-nav-signin {
+  padding: 13px 27px;
+  border: 1px solid rgba(0, 190, 255, 0.55);
+  border-radius: 11px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(0, 150, 220, 0.13),
+    rgba(0, 70, 120, 0.12)
+  );
+
+  color: #f0faff;
+  font-size: 14px;
+  font-weight: 600;
+
+  box-shadow: inset 0 0 12px rgba(0, 180, 255, 0.04);
+
+  transition: all 0.3s ease;
+}
+
+.tx-navigation .tx-nav-signin:hover {
+  color: #ffffff;
+  border-color: #00d5ff;
+
+  background: rgba(0, 180, 255, 0.16);
+
+  box-shadow:
+    0 0 12px rgba(0, 190, 255, 0.18),
+    inset 0 0 12px rgba(0, 190, 255, 0.08);
+
+  transform: translateY(-2px);
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 650px) {
+  .tx-topbar {
+    min-height: 78px;
+    padding: 9px 16px;
+  }
+
+  .tx-logo-image {
+    width: 52px;
+    height: 52px;
+  }
+
+  .tx-wordmark {
+    gap: 9px;
+  }
+
+  .tx-wordmark span {
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  .tx-navigation {
+    gap: 14px;
+  }
+
+  .tx-navigation a {
+    font-size: 12px;
+  }
+
+  .tx-navigation .tx-nav-signin {
+    padding: 10px 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  .tx-navigation {
+    gap: 9px;
+  }
+
+  .tx-navigation a {
+    font-size: 11px;
+  }
+
+  .tx-wordmark span {
+    display: none;
+  }
+}
+
+
+/* Landing hero */
+
+.tx-landing-page .tx-hero-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: center;
+  gap: clamp(24px, 3.5vw, 64px);
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  padding: clamp(40px, 6vh, 76px) clamp(24px, 6vw, 100px);
+}
+
+.tx-landing-page .tx-hero-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 850px;
+}
+
+.tx-landing-page .tx-eyebrow {
+  color: #51d5ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.tx-landing-page .tx-hero-copy h1 {
+  margin: 25px 0 22px;
+  color: #f5f8ff;
+  font-size: clamp(42px, 4.2vw, 76px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.tx-landing-page .tx-hero-copy h1 span {
+  background: linear-gradient(
+    90deg,
+    #f4f8ff,
+    #58c9ff,
+    #4588ff
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tx-landing-page .tx-hero-copy > p {
+  max-width: 680px;
+  color: #9caec4;
+  font-size: clamp(15px, 1.05vw, 18px);
+  line-height: 1.9;
+}
+
+.tx-landing-page .tx-explore-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 28px;
+  padding: 16px 23px;
+  border-radius: 40px;
+  color: #06111f;
+  background: #f3f7ff;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.tx-landing-page .tx-explore-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(33, 143, 255, 0.3);
+}
+
+.tx-landing-page .tx-hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 32px;
+}
+
+.tx-landing-page .tx-hero-points span {
+  color: #8196b0;
+  font-size: 11px;
+}
+
+.tx-landing-page .tx-hero-points span::before {
+  content: "●";
+  margin-right: 8px;
+  color: #42caff;
+}
+
+/* Animated glass cubes */
+
+.tx-landing-page .tx-cube-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 420px;
+  perspective: 1000px;
+}
+
+.tx-landing-page .tx-cube-halo {
+  position: absolute;
+  width: min(90%, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(7, 139, 255, 0.14);
+  filter: blur(70px);
+  animation: tx-halo-pulse 5s ease-in-out infinite;
+}
+
+.tx-landing-page .tx-cube-cluster {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  transform-style: preserve-3d;
+  animation: tx-cluster-float 7s ease-in-out infinite;
+}
+
+.tx-landing-page .tx-glass-cube {
+  --cube-size: 105px;
+
+  position: absolute;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  border: 1px solid rgba(108, 214, 255, 0.9);
+  background: linear-gradient(
+    135deg,
+    rgba(49, 162, 255, 0.26),
+    rgba(8, 40, 100, 0.12) 55%,
+    rgba(0, 201, 255, 0.23)
+  );
+  box-shadow:
+    inset 0 0 22px rgba(56, 170, 255, 0.21),
+    0 0 17px rgba(7, 140, 255, 0.21);
+  transform-style: preserve-3d;
+}
+
+.tx-landing-page .tx-glass-cube::before,
+.tx-landing-page .tx-glass-cube::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(89, 192, 255, 0.65);
+  pointer-events: none;
+}
+
+.tx-landing-page .tx-glass-cube::before {
+  transform: translateZ(var(--cube-size));
+  background: rgba(22, 139, 255, 0.12);
+}
+
+.tx-landing-page .tx-glass-cube::after {
+  border-color: #62d7ff;
+}
+
+.tx-landing-page .tx-glass-cube i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(96, 207, 255, 0.5);
+  transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2));
+}
+
+.tx-landing-page .tx-cube-one {
+  left: 15px;
+  top: 52px;
+  --cube-size: 110px;
+}
+
+.tx-landing-page .tx-cube-two {
+  left: 98px;
+  top: 5px;
+  --cube-size: 90px;
+}
+
+.tx-landing-page .tx-cube-three {
+  left: 105px;
+  top: 105px;
+  --cube-size: 105px;
+}
+
+.tx-landing-page .tx-cube-four {
+  left: 10px;
+  top: 125px;
+  --cube-size: 75px;
+}
+
+.tx-landing-page .tx-cube-five {
+  left: 133px;
+  top: 60px;
+  --cube-size: 66px;
+}
+
+/* Landing trust strip */
+
+.tx-landing-page .tx-trust-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  width: 100%;
+  min-height: 72px;
+  padding: 20px clamp(24px, 6vw, 100px);
+  border-top: 1px solid rgba(120, 170, 230, 0.12);
+  color: #7186a0;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+
+/* ==========================================
+   ANIMATIONS
+   ========================================== */
+
+@keyframes tx-grid-drift {
+  to {
+    background-position: 40px 40px;
+  }
+}
+
+@keyframes tx-light-float {
+  to {
+    transform: translate3d(30px, -20px, 0) scale(1.1);
+  }
+}
+
+@keyframes tx-login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tx-logo-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 22px rgba(22, 140, 255, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 0 34px rgba(22, 140, 255, 0.5);
+  }
+}
+
+@keyframes tx-cluster-float {
+  0%,
+  100% {
+    transform: rotateX(-22deg) rotateY(-32deg) scale(1.35) translateY(0);
+  }
+
+  50% {
+    transform: rotateX(-16deg) rotateY(-20deg) scale(1.35) translateY(-13px);
+  }
+}
+
+@keyframes tx-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 1000px) {
+
+  /* Landing page responsive rules remain unchanged */
+  .tx-landing-page .tx-hero-content {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 24px;
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+
+  .tx-landing-page .tx-hero-copy h1 {
+    font-size: clamp(38px, 5vw, 56px);
+  }
+
+  .tx-landing-page .tx-cube-scene {
+    min-height: 340px;
+  }
+
+  .tx-landing-page .tx-cube-cluster {
+    animation-name: tx-cube-tablet;
+  }
+
+  @keyframes tx-cube-tablet {
+    0%,
+    100% {
+      transform: rotateX(-22deg) rotateY(-32deg) scale(1.05) translateY(0);
+    }
+
+    50% {
+      transform: rotateX(-16deg) rotateY(-20deg) scale(1.05) translateY(-10px);
+    }
+  }
+}
+
+/* ==========================================
+   MOBILE / SMALL TABLETS
+   ========================================== */
+
+@media (max-width: 850px) {
+  .login-page.cs-login-screen:not(.tx-landing-page) {
+    padding: 28px 0;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .login-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "about"
+      "card"
+      "footer";
+    gap: 26px;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .tx-login-about {
+    justify-self: stretch;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .login-card {
+    justify-self: stretch;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .login-brand {
+    margin-bottom: 24px;
+  }
+
+  /* Existing landing-page responsive styling */
+  .tx-landing-page .tx-topbar {
+    min-height: 72px;
+    padding: 0 24px;
+  }
+
+  .tx-landing-page .tx-hero-content {
+    grid-template-columns: 1fr;
+    padding: 44px 28px 28px;
+  }
+
+  .tx-landing-page .tx-hero-copy h1 {
+    font-size: clamp(38px, 7vw, 56px);
+  }
+
+  .tx-landing-page .tx-cube-scene {
+    min-height: 290px;
+  }
+
+  .tx-landing-page .tx-cube-cluster {
+    animation-name: tx-cube-mobile;
+  }
+
+  @keyframes tx-cube-mobile {
+    0%,
+    100% {
+      transform: rotateX(-22deg) rotateY(-32deg) scale(0.95) translateY(0);
+    }
+
+    50% {
+      transform: rotateX(-16deg) rotateY(-20deg) scale(0.95) translateY(-10px);
+    }
+  }
+
+  .tx-landing-page .tx-trust-strip {
+    justify-content: center;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE SCREENS
+   ========================================== */
+
+@media (max-width: 480px) {
+  .login-page.cs-login-screen:not(.tx-landing-page) {
+    padding: 24px 0;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .login-container {
+    padding: 0 16px;
+    gap: 24px;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .login-card {
+    padding: 24px 19px;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .tx-login-about h2 {
+    font-size: 36px;
+    line-height: 1.12;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .tx-login-description {
+    font-size: 13px;
+  }
+
+  .login-page.cs-login-screen:not(.tx-landing-page) .tx-login-note {
+    margin-top: 18px;
+  }
+
+  /* Existing landing-page responsive styling */
+  .tx-landing-page .tx-topbar {
+    padding: 0 18px;
+  }
+
+  .tx-landing-page .tx-wordmark {
+    gap: 9px;
+    font-size: 13px;
+  }
+
+  .tx-landing-page .tx-mark {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .tx-landing-page .tx-navigation {
+    gap: 12px;
+  }
+
+  .tx-landing-page .tx-navigation a {
+    font-size: 11px;
+  }
+
+  .tx-landing-page .tx-navigation a:first-child,
+  .tx-landing-page .tx-navigation a:nth-child(2) {
+    display: none;
+  }
+
+  .tx-landing-page .tx-hero-content {
+    padding: 36px 20px 24px;
+  }
+
+  .tx-landing-page .tx-hero-copy h1 {
+    font-size: clamp(34px, 9.5vw, 46px);
+  }
+
+  .tx-landing-page .tx-hero-copy > p {
+    font-size: 14px;
+  }
+
+  .tx-landing-page .tx-cube-scene {
+    min-height: 250px;
+  }
+
+  .tx-landing-page .tx-cube-cluster {
+    animation-name: tx-cube-small;
+  }
+
+  @keyframes tx-cube-small {
+    0%,
+    100% {
+      transform: rotateX(-22deg) rotateY(-32deg) scale(0.8) translateY(0);
+    }
+
+    50% {
+      transform: rotateX(-16deg) rotateY(-20deg) scale(0.8) translateY(-8px);
+    }
+  }
+
+  .tx-landing-page .tx-trust-strip {
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page.cs-login-screen *,
+  .login-page.cs-login-screen *::before,
+  .login-page.cs-login-screen *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== TRACEX GPT-STYLE INTERACTIVE LOGO ===== */
+
+.tx-interactive-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  text-decoration: none;
+  perspective: 600px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tx-logo-symbol {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  transition: transform 500ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.tx-logo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition:
+    transform 650ms cubic-bezier(.2, .8, .2, 1),
+    filter 400ms ease;
+}
+
+/* The symbol glides sideways and tilts */
+.tx-interactive-logo:hover .tx-logo-symbol,
+.tx-interactive-logo:focus-visible .tx-logo-symbol {
+  transform: translateX(5px);
+}
+
+.tx-interactive-logo:hover .tx-logo-image,
+.tx-interactive-logo:focus-visible .tx-logo-image {
+  transform: rotateY(22deg) rotateZ(-5deg) scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(0, 200, 255, 0.75));
+}
+
+/* Letters slide into place */
+.tx-logo-text {
+  display: inline-block;
+  font-weight: 750;
+  letter-spacing: 3px;
+  transition:
+    letter-spacing 450ms ease,
+    transform 450ms cubic-bezier(.2, .8, .2, 1),
+    text-shadow 450ms ease;
+}
+
+.tx-interactive-logo:hover .tx-logo-text,
+.tx-interactive-logo:focus-visible .tx-logo-text {
+  letter-spacing: 4px;
+  transform: translateX(3px);
+  text-shadow: 0 0 14px rgba(0, 200, 255, 0.45);
+}
+
+/* Touch feedback */
+.tx-interactive-logo:active .tx-logo-symbol {
+  transform: translateX(3px) scale(.96);
+}
+
+.tx-interactive-logo:active .tx-logo-image {
+  transform: rotateY(12deg) scale(1.04);
+}
+
+.tx-interactive-logo:focus-visible {
+  outline: 2px solid #52e6ff;
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .tx-logo-symbol,
+  .tx-logo-image,
+  .tx-logo-text {
+    transition: none !important;
+  }
+}
+
+.tx-topbar-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  width: 100%;
+  min-height: 104px;
+  box-sizing: border-box;
+  padding: 0 clamp(24px, 5vw, 88px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(3, 12, 27, 0.94);
+  border-bottom: 1px solid rgba(68, 156, 205, 0.2);
+  backdrop-filter: blur(14px);
+}
+
+.tx-topbar-fixed .tx-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: #edf7ff;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.tx-topbar-fixed .tx-logo-image {
+  display: block;
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+.tx-topbar-fixed .tx-navigation {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+}
+
+.tx-topbar-fixed .tx-navigation a {
+  color: #c5d4e5;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 180ms ease;
+}
+
+.tx-topbar-fixed .tx-navigation a:hover {
+  color: #64dfff;
+}
+
+.tx-topbar-fixed .tx-navigation .tx-nav-signin {
+  padding: 13px 22px;
+  color: #edfaff;
+  border: 1px solid #1878aa;
+  border-radius: 11px;
+  background: rgba(6, 35, 57, 0.6);
+}
+
+.tx-topbar-fixed .tx-navigation .tx-nav-signin:hover {
+  background: rgba(0, 157, 220, 0.18);
+}
+
+@media (max-width: 600px) {
+  .tx-topbar-fixed {
+    min-height: 76px;
+    padding: 0 14px;
+  }
+
+  .tx-topbar-fixed .tx-logo-image {
+    width: 45px;
+    height: 45px;
+  }
+
+  .tx-topbar-fixed .tx-wordmark {
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .tx-topbar-fixed .tx-navigation {
+    gap: 12px;
+  }
+
+  .tx-topbar-fixed .tx-navigation a {
+    font-size: 11px;
+  }
+
+  .tx-topbar-fixed .tx-navigation .tx-nav-signin {
+    padding: 9px 11px;
+  }
+}
+
+/* ========================================
+   TRACEX CINEMATIC ANIMATION FRAME
+======================================== */
+
+.tx-animation-frame {
+  position: relative;
+  width: calc(100% - 20px);
+  margin: 10px auto 34px;
+  padding: 34px 0 0;
+  box-sizing: border-box;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 40%,
+      rgba(0, 125, 200, 0.09),
+      transparent 60%
+    ),
+    #030b16;
+
+  border: 1px solid rgba(66, 190, 245, 0.42);
+  border-radius: 18px;
+
+  box-shadow:
+    0 0 0 1px rgba(0, 155, 220, 0.06),
+    0 0 28px rgba(0, 145, 220, 0.13),
+    inset 0 0 35px rgba(0, 120, 190, 0.06);
+}
+
+/* Small label at the top of the frame */
+.tx-animation-frame-label {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  z-index: 10;
+
+  color: rgba(140, 220, 250, 0.7);
+  font-family: monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.tx-animation-frame-label span {
+  color: #38cfff;
+  margin: 0 5px;
+}
+
+/* Keep the animated section inside the frame */
+.tx-animation-frame .tx-scroll-section {
+  width: 100%;
+  margin: 0;
+  background: transparent;
+}
+
+/* The sticky scene itself forms the inner framed panel */
+.tx-animation-frame .tx-scroll-sticky {
+  top: 10px;
+  width: calc(100% - 20px);
+  height: calc(100vh - 54px);
+  height: calc(100dvh - 54px);
+  margin: 0 auto;
+
+  padding-top: 0;
+  box-sizing: border-box;
+
+  border: 1px solid rgba(52, 165, 220, 0.22);
+  border-radius: 12px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      rgba(0, 116, 185, 0.13),
+      transparent 57%
+    ),
+    linear-gradient(145deg, #061321, #020b16 58%, #041521);
+
+  box-shadow:
+    inset 0 0 32px rgba(0, 130, 205, 0.06),
+    0 0 18px rgba(0, 130, 205, 0.06);
+}
+
+@media (max-width: 600px) {
+  .tx-animation-frame {
+    width: calc(100% - 12px);
+    margin: 6px auto 24px;
+    padding-top: 30px;
+    border-radius: 13px;
+  }
+
+  .tx-animation-frame-label {
+    top: 10px;
+    left: 12px;
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  .tx-animation-frame .tx-scroll-sticky {
+    top: 8px;
+    width: calc(100% - 16px);
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
+    padding-top: 0;
+    border-radius: 9px;
+  }
+}
+
+/* Remove the frame around the animation */
+.tx-animation-frame {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.tx-animation-frame-label {
+  display: none;
+}
+
+/* Give the main landing page its own frame */
+.tx-landing-page {
+  position: relative;
+  width: calc(100% - 32px);
+  max-width: 1800px;
+  margin: 24px auto;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  border: 1px solid rgba(50, 177, 231, 0.3);
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 15%,
+      rgba(0, 70, 180, 0.13),
+      transparent 45%
+    ),
+    linear-gradient(145deg, #061321, #020a14 60%, #031722);
+
+  box-shadow:
+    0 0 0 1px rgba(0, 160, 230, 0.04),
+    0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.tx-landing-page .login-background-grid {
+  pointer-events: none;
+}
+
+.tx-landing-page .login-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tx-landing-page .tx-hero {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Keep the frame responsive */
+@media (max-width: 600px) {
+  .tx-landing-page {
+    width: calc(100% - 16px);
+    margin: 8px auto;
+    border-radius: 12px;
+  }
+}
+header.tx-topbar {
+  min-height: 108px !important;
+  padding: 10px 60px !important;
+  background: #030c19 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  border-bottom: 1px solid #087ca5 !important;
+  position: relative !important;
+  z-index: 9999 !important;
+}
+
+.tx-topbar .tx-logo-image {
+  width: 76px !important;
+  height: 76px !important;
+  object-fit: contain !important;
+}
+
+.tx-topbar .tx-wordmark span {
+  font-size: 19px !important;
+  letter-spacing: 4px !important;
+}
+
+.tx-topbar .tx-navigation {
+  display: flex !important;
+  align-items: center !important;
+  gap: 40px !important;
+}
+
+.tx-topbar .tx-navigation a {
+  color: #c5d9e9 !important;
+  font-size: 14px !important;
+}
+
+.tx-topbar .tx-navigation .tx-nav-signin {
+  padding: 13px 27px !important;
+  border: 1px solid #078fbd !important;
+  border-radius: 10px !important;
+  background: #071a2b !important;
+}
+.tx-landing-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+
+/* ==========================================
+   TRACEX SECOND SCREEN — REFERENCE DESIGN
+   ========================================== */
+
+.tx-landing-page {
+  background: #020912 !important;
+  min-height: 100vh;
+  color: #f5f9ff;
+}
+
+.tx-landing-page .login-container {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 60%, rgba(0, 90, 160, .13), transparent 65%),
+    #020912;
+}
+
+/* NAVIGATION */
+
+.tx-landing-page .tx-topbar {
+  min-height: 86px;
+  padding: 0 clamp(24px, 5vw, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  background: #020304;
+  border-bottom: 1px solid rgba(0, 190, 255, .2);
+  position: relative;
+  z-index: 10;
+}
+
+.tx-landing-page .tx-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.tx-landing-page .tx-logo-image {
+  width: 72px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.tx-landing-page .tx-wordmark span {
+  color: #f5faff;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+.tx-landing-page .tx-navigation {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+}
+
+.tx-landing-page .tx-navigation a {
+  color: #d0d7e2;
+  text-decoration: none;
+  font-size: 15px;
+  transition: color .2s ease;
+}
+
+.tx-landing-page .tx-navigation a:hover {
+  color: #00d5ff;
+}
+
+.tx-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tx-search-button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 29px;
+  cursor: pointer;
+}
+
+.tx-login-button,
+.tx-get-started {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tx-login-button {
+  color: #f4f7fb;
+  background: #17191d;
+  border: 1px solid #333940;
+}
+
+.tx-get-started {
+  color: #00121d;
+  background: #08c7f2;
+  box-shadow: 0 0 20px rgba(0, 195, 255, .2);
+  transition: .25s ease;
+}
+
+.tx-get-started:hover {
+  transform: translateY(-2px);
+  background: #55e2ff;
+  box-shadow: 0 0 28px rgba(0, 195, 255, .4);
+}
+
+/* FRAMED HERO SECTION */
+
+.tx-landing-page .tx-hero {
+  min-height: calc(100vh - 86px);
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(0, 115, 190, .12), transparent 60%),
+    #020912;
+  overflow: hidden;
+}
+
+.tx-hero-frame {
+  position: relative;
+  width: min(84.5%, 1500px);
+  min-height: 640px;
+  margin: 88px auto 38px;
+  border: 1px solid rgba(40, 174, 225, .42);
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 76% 45%, rgba(0, 100, 190, .17), transparent 48%),
+    linear-gradient(120deg, rgba(3, 15, 29, .97), rgba(1, 8, 18, .98));
+  box-shadow:
+    0 0 35px rgba(0, 135, 255, .07),
+    inset 0 0 45px rgba(0, 120, 200, .045);
+}
+
+/* Remove all decorative dots from inside the hero frame */
+.tx-hero-frame::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+.tx-landing-page .tx-hero-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 638px;
+  padding: 65px 60px;
+}
+
+/* LEFT TEXT */
+
+.tx-landing-page .tx-hero-copy {
+  max-width: 700px;
+  position: relative;
+  z-index: 3;
+}
+
+.tx-landing-page .tx-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #00d9f5;
+  font-size: 15px;
+  letter-spacing: .04em;
+  font-weight: 600;
+}
+
+.tx-landing-page .tx-eyebrow i {
+  width: 42px;
+  height: 1px;
+  background: #00cfff;
+}
+
+.tx-landing-page .tx-hero-copy h1 {
+  margin: 24px 0 18px;
+  font-size: clamp(42px, 3.7vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -2.2px;
+  color: #f6f8fc;
+  font-weight: 750;
+}
+
+.tx-landing-page .tx-hero-copy h1 span {
+  background: linear-gradient(90deg, #58efff, #08aaff, #327cff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tx-landing-page .tx-hero-copy > p {
+  max-width: 650px;
+  margin: 20px 0 0;
+  color: #c0cad8;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.tx-landing-page .tx-explore-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 38px;
+  padding: 16px 28px;
+  border: 2px solid #00cfff;
+  border-radius: 40px;
+  color: white;
+  background: rgba(0, 160, 220, .12);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(0, 195, 255, .22);
+  transition: .25s ease;
+}
+
+.tx-landing-page .tx-explore-button:hover {
+  background: #00bce9;
+  color: #00101b;
+  box-shadow: 0 0 28px rgba(0, 195, 255, .45);
+  transform: translateY(-2px);
+}
+
+.tx-landing-page .tx-hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 34px;
+}
+
+.tx-landing-page .tx-hero-points span {
+  color: #d4deeb;
+  font-size: 14px;
+}
+
+.tx-landing-page .tx-hero-points span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #00cfff;
+  box-shadow: 0 0 10px #00bfff;
+}
+
+/* HOLOGRAPHIC GLOBE */
+
+.tx-globe-scene {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: 510px;
+  display: grid;
+  place-items: center;
+  perspective: 1000px;
+}
+
+.tx-globe {
+  position: relative;
+  z-index: 2;
+  width: min(72%, 390px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(0, 231, 255, .45), transparent 28%),
+    radial-gradient(circle at 50% 50%, #075b91, #022343 65%, #00101f 100%);
+  border: 2px solid rgba(0, 202, 255, .8);
+  box-shadow:
+    0 0 18px rgba(0, 194, 255, .9),
+    0 0 65px rgba(0, 153, 255, .5),
+    inset -25px -15px 55px rgba(0, 0, 0, .8),
+    inset 10px 10px 35px rgba(0, 210, 255, .3);
+  animation: tx-globe-float 6s ease-in-out infinite;
+}
+
+.tx-globe-grid {
+  position: absolute;
+  inset: -5%;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 25px, rgba(0, 216, 255, .35) 26px 27px),
+    repeating-linear-gradient(90deg, transparent 0 25px, rgba(0, 216, 255, .3) 26px 27px);
+  transform: perspective(400px) rotateY(-18deg);
+  opacity: .8;
+}
+
+.tx-globe-land {
+  position: absolute;
+  background: rgba(0, 210, 240, .65);
+  filter: drop-shadow(0 0 7px #00cfff);
+  opacity: .75;
+}
+
+.land-one {
+  width: 34%;
+  height: 43%;
+  top: 14%;
+  left: 22%;
+  border-radius: 55% 30% 60% 35%;
+  clip-path: polygon(35% 0, 80% 12%, 100% 38%, 75% 52%, 84% 77%, 52% 100%, 25% 75%, 0 48%, 18% 20%);
+}
+
+.land-two {
+  width: 27%;
+  height: 45%;
+  top: 48%;
+  left: 42%;
+  border-radius: 45%;
+  clip-path: polygon(30% 0, 90% 10%, 100% 45%, 70% 65%, 60% 100%, 20% 85%, 0 45%);
+}
+
+.land-three {
+  width: 28%;
+  height: 25%;
+  top: 18%;
+  right: 10%;
+  border-radius: 40%;
+  clip-path: polygon(10% 15%, 55% 0, 100% 35%, 75% 100%, 30% 80%);
+}
+
+.tx-globe-network {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(circle, #8ff7ff 1.5px, transparent 2px);
+  background-size: 24px 24px;
+  opacity: .75;
+  mix-blend-mode: screen;
+}
+
+.tx-globe-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(115deg, rgba(255,255,255,.18), transparent 35%, transparent 65%, rgba(0,0,0,.5));
+}
+
+.tx-globe-orbit {
+  position: absolute;
+  z-index: 1;
+  width: 94%;
+  height: 42%;
+  border: 1px dashed rgba(0, 184, 255, .85);
+  border-radius: 50%;
+  transform: rotate(-15deg);
+  box-shadow: 0 0 12px rgba(0, 165, 255, .2);
+}
+
+.orbit-two {
+  transform: rotate(55deg);
+  width: 72%;
+  height: 105%;
+}
+
+.orbit-three {
+  transform: rotate(-55deg);
+  width: 72%;
+  height: 105%;
+}
+
+.tx-globe-platform {
+  position: absolute;
+  bottom: 5%;
+  width: 88%;
+  height: 45px;
+  border: 2px solid #00cfff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 14px #00bfff,
+    inset 0 0 20px rgba(0, 195, 255, .4);
+}
+
+.tx-globe-platform span {
+  position: absolute;
+  inset: 7px 8%;
+  border: 1px solid rgba(0, 220, 255, .7);
+  border-radius: 50%;
+}
+
+.tx-globe-platform span:nth-child(2) {
+  inset: 14px 20%;
+}
+
+.tx-globe-platform span:nth-child(3) {
+  inset: -8px 30%;
+}
+
+.tx-data-panel {
+  position: absolute;
+  z-index: 4;
+  width: 145px;
+  min-height: 100px;
+  padding: 12px;
+  border: 1px solid rgba(0, 190, 255, .8);
+  border-radius: 5px;
+  background: rgba(0, 18, 38, .83);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 18px rgba(0, 150, 255, .2);
+  color: #65eaff;
+  font-family: monospace;
+  font-size: 9px;
+}
+
+.tx-data-panel small,
+.tx-data-panel b {
+  display: block;
+}
+
+.tx-data-panel b {
+  margin-top: 9px;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.panel-one {
+  top: 18%;
+  left: 2%;
+}
+
+.panel-two {
+  top: 12%;
+  right: 1%;
+}
+
+.panel-three {
+  right: 0;
+  bottom: 20%;
+}
+
+.tx-panel-chart {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  height: 32px;
+  margin-top: 8px;
+}
+
+.tx-panel-chart i {
+  width: 10px;
+  height: 50%;
+  background: #00cfff;
+  box-shadow: 0 0 8px #00cfff;
+}
+
+.tx-panel-chart i:nth-child(2) { height: 80%; }
+.tx-panel-chart i:nth-child(3) { height: 60%; }
+.tx-panel-chart i:nth-child(4) { height: 100%; }
+.tx-panel-chart i:nth-child(5) { height: 70%; }
+.tx-panel-chart i:nth-child(6) { height: 90%; }
+
+.tx-panel-map {
+  margin-top: 8px;
+  font-size: 23px;
+  letter-spacing: 5px;
+}
+
+.tx-bitcoin {
+  margin-top: 3px;
+  font-size: 30px;
+  font-weight: bold;
+  text-shadow: 0 0 12px #00cfff;
+}
+
+@keyframes tx-globe-float {
+  0%, 100% { transform: translateY(0) rotateY(-5deg); }
+  50% { transform: translateY(-10px) rotateY(5deg); }
+}
+
+/* BOTTOM STRIP */
+
+.tx-landing-page .tx-trust-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 8%;
+  border-top: 1px solid rgba(0, 190, 255, .15);
+  color: #91a9bd;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.tx-support-anchor {
+  height: 1px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .tx-hero-frame {
+    width: 92%;
+    margin-top: 50px;
+  }
+
+  .tx-landing-page .tx-hero-content {
+    padding: 45px 35px;
+  }
+
+  .tx-globe-scene {
+    height: 430px;
+  }
+
+  .tx-data-panel {
+    transform: scale(.82);
+  }
+}
+
+@media (max-width: 760px) {
+  .tx-landing-page .tx-topbar {
+    min-height: 76px;
+    padding: 8px 18px;
+    flex-wrap: wrap;
+  }
+
+  .tx-landing-page .tx-logo-image {
+    width: 48px;
+    height: 48px;
+  }
+
+  .tx-landing-page .tx-wordmark span {
+    font-size: 18px;
+  }
+
+  .tx-landing-page .tx-navigation {
+    display: none;
+  }
+
+  .tx-nav-actions {
+    gap: 7px;
+  }
+
+  .tx-search-button {
+    display: none;
+  }
+
+  .tx-login-button,
+  .tx-get-started {
+    padding: 10px 13px;
+    font-size: 11px;
+  }
+
+  .tx-hero-frame {
+    width: calc(100% - 28px);
+    min-height: auto;
+    margin: 28px auto;
+  }
+
+  .tx-landing-page .tx-hero-content {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 38px 22px 20px;
+  }
+
+  .tx-landing-page .tx-hero-copy h1 {
+    font-size: clamp(36px, 8vw, 52px);
+  }
+
+  .tx-landing-page .tx-hero-copy > p {
+    font-size: 14px;
+  }
+
+  .tx-globe-scene {
+    height: 370px;
+  }
+
+  .tx-globe {
+    width: min(66%, 280px);
+  }
+
+  .tx-data-panel {
+    transform: scale(.72);
+  }
+
+  .panel-one { left: -4%; }
+  .panel-two { right: -4%; }
+  .panel-three { right: -4%; }
+
+  .tx-landing-page .tx-trust-strip {
+    justify-content: center;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-globe {
+    animation: none;
+  }
+}
+/* Hide navbar on the second landing screen */
+.tx-landing-page .tx-topbar {
+  display: none !important;
+}
+
+/* Remove the space previously reserved for navbar */
+.tx-landing-page .tx-hero {
+  min-height: 100vh;
+}
+
+.tx-landing-page .tx-hero-frame {
+  margin-top: 45px;
+}
+
+/* =========================================
+   TRACEX — FULL BACKGROUND STAR ANIMATION
+   ========================================= */
+
+.tx-landing-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Moving star layer */
+.tx-landing-page::before,
+.tx-landing-page::after {
+  content: "";
+  position: absolute;
+  inset: -100px;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat;
+}
+
+/* Small distant stars */
+.tx-landing-page::before {
+  opacity: 0.65;
+  background-image:
+    radial-gradient(1px 1px at 30px 50px, #36dfff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 140px 180px, #8aefff 99%, transparent),
+    radial-gradient(1px 1px at 250px 90px, #00bfff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 370px 260px, #48dfff 99%, transparent),
+    radial-gradient(1px 1px at 490px 130px, #b0f5ff 99%, transparent),
+    radial-gradient(1px 1px at 580px 320px, #00bfff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 700px 70px, #51dfff 99%, transparent);
+  background-size: 750px 400px;
+  animation: tx-stars-drift 45s linear infinite,
+             tx-stars-twinkle 4s ease-in-out infinite alternate;
+}
+
+/* Brighter foreground stars */
+.tx-landing-page::after {
+  opacity: 0.45;
+  background-image:
+    radial-gradient(2px 2px at 90px 110px, #00dfff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 310px 230px, #8af5ff 99%, transparent),
+    radial-gradient(2px 2px at 510px 60px, #00cfff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 680px 290px, #56dfff 99%, transparent);
+  background-size: 850px 450px;
+  animation: tx-stars-drift-reverse 65s linear infinite,
+             tx-stars-twinkle 5s ease-in-out infinite alternate-reverse;
+}
+
+/* Keep all page content above the stars */
+.tx-landing-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tx-landing-page .tx-hero-frame,
+.tx-landing-page .tx-trust-strip {
+  position: relative;
+  z-index: 2;
+}
+
+/* Star movement */
+@keyframes tx-stars-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-120px, -180px, 0);
+  }
+}
+
+@keyframes tx-stars-drift-reverse {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100px, -130px, 0);
+  }
+}
+
+/* Gentle brightness variation */
+@keyframes tx-stars-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-landing-page::before,
+  .tx-landing-page::after {
+    animation: none;
+  }
+}
+/* =====================================
+   CLEAN TRACEX HERO FRAME
+   Remove scattered background dots
+   ===================================== */
+
+/* Clean frame background */
+.tx-landing-page .login-container {
+    background-color: #020b15 !important;
+    background-image: none !important;
+}
+
+/* Remove decorative dot layers */
+.tx-landing-page .login-container::before,
+.tx-landing-page .login-container::after,
+.tx-landing-page .tx-hero::before,
+.tx-landing-page .tx-hero::after,
+.tx-landing-page .tx-hero-content::before,
+.tx-landing-page .tx-hero-content::after {
+    display: none !important;
+    content: none !important;
+    background-image: none !important;
+}
+
+/* Remove background grid */
+.tx-landing-page .login-background-grid {
+    display: none !important;
+}
+
+/* Preserve globe and its animation */
+.tx-cube-scene,
+.tx-cube-halo,
+.tx-cube-cluster,
+.tx-glass-cube {
+    position: relative;
+    z-index: 2;
+}
+/* =========================================
+   FINAL TRACEX FRAME CLEANUP
+========================================= */
+
+/* Clean background inside the frame */
+.tx-hero-frame {
+  background-image:
+    radial-gradient(
+      ellipse at 76% 45%,
+      rgba(0, 100, 190, 0.13),
+      transparent 48%
+    ),
+    linear-gradient(
+      120deg,
+      #030f1d,
+      #010812
+    ) !important;
+}
+
+/* Remove dot patterns inside frame */
+.tx-hero-frame::before,
+.tx-hero-frame::after {
+  content: none !important;
+  display: none !important;
+  background-image: none !important;
+}
+
+/* Keep globe and data panels visible */
+
+/* =====================================
+   TRACEX — REMOVE GLOBE DOT PATTERN
+===================================== */
+
+/* Remove globe grid lines */
+.tx-globe-mesh::before {
+  background: none !important;
+  border: none !important;
+}
+
+/* Remove globe's decorative point markers */
+.tx-globe-mesh span,
+.tx-globe-mesh span::before,
+.tx-globe-mesh span::after {
+  display: none !important;
+  box-shadow: none !important;
+}
+
+/* Preserve globe lighting and atmosphere */
+.tx-globe-mesh::after {
+  pointer-events: none;
+}
+/* ==========================================
+   TRACEX — HERO GLOBE LAYOUT REFINEMENT
+========================================== */
+
+/* Keep the globe fully inside its frame */
+.tx-globe-mesh {
+    width: min(48vh, 36vw, 510px) !important;
+    height: min(48vh, 36vw, 510px) !important;
+
+    left: 72% !important;
+    top: 43% !important;
+
+    transform: translate(-50%, -50%);
+    border-color: rgba(40, 184, 220, 0.65) !important;
+
+    box-shadow:
+        inset -30px -10px 55px rgba(0, 5, 20, 0.55),
+        inset 10px 8px 30px rgba(50, 190, 230, 0.12),
+        0 0 24px rgba(0, 180, 230, 0.20),
+        0 0 55px rgba(0, 120, 200, 0.10) !important;
+}
+
+/* Make the globe grid subtle */
+.tx-globe-mesh::before {
+    opacity: 0.35 !important;
+}
+
+/* Reduce excessive globe lighting */
+.tx-globe-mesh::after {
+    opacity: 0.55 !important;
+}
+
+/* Arrange information cards separately */
+.tx-hud {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+
+    width: 100% !important;
+    overflow: visible !important;
+
+    display: block !important;
+    pointer-events: none;
+}
+
+/* Individual card positions */
+.tx-hud-card {
+    position: absolute !important;
+    width: 165px !important;
+    border: 1px solid rgba(0, 190, 230, 0.55) !important;
+    border-radius: 10px !important;
+
+    background: rgba(2, 17, 32, 0.94) !important;
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.3),
+        0 0 15px rgba(0, 180, 230, 0.07) !important;
+
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+}
+
+/* First information card */
+.tx-hud-card:nth-child(1) {
+    top: 27% !important;
+    right: 35% !important;
+    left: auto !important;
+}
+
+/* Second information card */
+.tx-hud-card:nth-child(2) {
+    top: 45% !important;
+    right: 3% !important;
+    left: auto !important;
+}
+
+/* Third information card */
+.tx-hud-card:nth-child(3) {
+    top: 66% !important;
+    right: 8% !important;
+    left: auto !important;
+}
+
+/* Improve card text */
+.tx-hud-card .tx-card-heading {
+    color: #7bdff5;
+    font-size: 9px;
+}
+
+.tx-hud-card .tx-card-foot {
+    color: #8baebe;
+}
+
+/* Make the globe and cards responsive */
+@media (max-width: 900px) {
+    .tx-globe-mesh {
+        width: min(43vw, 380px) !important;
+        height: min(43vw, 380px) !important;
+        left: 68% !important;
+        top: 43% !important;
+    }
+
+    .tx-hud-card {
+        width: 135px !important;
+    }
+}
+
+@media (max-width: 620px) {
+    .tx-globe-mesh {
+        width: 75vw !important;
+        height: 75vw !important;
+        left: 50% !important;
+        top: 36% !important;
+    }
+
+    .tx-hud-card {
+        width: 120px !important;
+    }
+
+    .tx-hud-card:nth-child(1) {
+        top: 58% !important;
+        left: 3% !important;
+        right: auto !important;
+    }
+
+    .tx-hud-card:nth-child(2) {
+        top: 58% !important;
+        right: 3% !important;
+        left: auto !important;
+    }
+
+    .tx-hud-card:nth-child(3) {
+        top: 76% !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%);
+    }
+}
+/* ==========================================
+   TRACEX — FINAL HOLOGRAPHIC GLOBE FIX
+========================================== */
+
+.tx-globe-scene {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 510px;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  perspective: 1200px;
+}
+
+/* Main globe */
+.tx-globe-scene .tx-globe {
+  position: relative;
+  z-index: 3;
+  width: min(68%, 390px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
+/* Orbital rings */
+.tx-globe-scene .tx-globe-orbit {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tx-globe-scene .orbit-one {
+  width: 105%;
+  height: 43%;
+}
+
+.tx-globe-scene .orbit-two,
+.tx-globe-scene .orbit-three {
+  width: 76%;
+  height: 112%;
+}
+
+/* Holographic platform */
+.tx-globe-scene .tx-globe-platform {
+  position: absolute;
+  z-index: 2;
+  bottom: 7%;
+  left: 50%;
+  width: 88%;
+  transform: translateX(-50%);
+}
+
+/* Information cards — keep absolute positioning */
+.tx-globe-scene .tx-data-panel {
+  position: absolute;
+  z-index: 5;
+  width: 150px;
+  min-height: 100px;
+  transform: none;
+}
+
+/* Network analytics */
+.tx-globe-scene .panel-one {
+  top: 24%;
+  left: 0;
+  right: auto;
+}
+
+/* Global activity */
+.tx-globe-scene .panel-two {
+  top: 16%;
+  right: 0;
+  left: auto;
+}
+
+/* Crypto tracking */
+.tx-globe-scene .panel-three {
+  right: 1%;
+  bottom: 17%;
+  top: auto;
+}
+
+/* Keep globe animation smooth */
+.tx-globe-scene .tx-globe {
+  animation: tx-globe-float 6s ease-in-out infinite;
+}
+
+/* Tablet */
+@media (max-width: 1050px) {
+  .tx-globe-scene {
+    height: 440px;
+  }
+
+  .tx-globe-scene .tx-globe {
+    width: min(68%, 340px);
+  }
+
+  .tx-globe-scene .tx-data-panel {
+    width: 130px;
+    transform: scale(.88);
+  }
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .tx-globe-scene {
+    height: 420px;
+    margin-top: 15px;
+  }
+
+  .tx-globe-scene .tx-globe {
+    width: min(68%, 290px);
+  }
+
+  .tx-globe-scene .panel-one {
+    top: 12%;
+    left: 0;
+  }
+
+  .tx-globe-scene .panel-two {
+    top: 12%;
+    right: 0;
+  }
+
+  .tx-globe-scene .panel-three {
+    right: 50%;
+    bottom: 0;
+    transform: translateX(50%);
+  }
+}
+/* =========================================================
+   TRACEX LANDING GLOBE — MAPLIBRE VERSION
+   Keeps the original blue globe appearance, uses the live
+   MapLibre world map, removes decorative white dots, and
+   leaves country borders faint.
+   ========================================================= */
+
+.tx-globe-scene .tx-globe {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 50%;
+  background: #00152c !important;
+  border: 2px solid #00cfff;
+  box-shadow:
+    0 0 20px rgba(0, 210, 255, 0.7),
+    0 0 55px rgba(0, 150, 255, 0.35),
+    inset -25px -15px 45px rgba(0, 0, 0, 0.6);
+}
+
+/* MapLibre canvas stays clipped to the circular globe */
+.tx-globe-scene .tx-landing-live-map {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #00152c;
+}
+
+.tx-globe-scene .tx-landing-live-map .maplibregl-map,
+.tx-globe-scene .tx-landing-live-map .maplibregl-canvas-container,
+.tx-globe-scene .tx-landing-live-map .maplibregl-canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+}
+
+.tx-globe-scene .tx-landing-live-map .maplibregl-canvas {
+  filter: brightness(1.12) saturate(0.85) contrast(0.92);
+}
+
+/* Keep a very subtle globe grid above the map */
+.tx-globe-scene .tx-globe-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.12 !important;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0, 210, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 210, 255, 0.12) 1px, transparent 1px) !important;
+}
+
+/* Soft reflection above the map, without hiding land details */
+.tx-globe-scene .tx-globe-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0.15;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    rgba(0, 210, 255, 0.08),
+    transparent 55%,
+    rgba(0, 0, 0, 0.24)
+  ) !important;
+}
+
+/* Remove the old fake continents and decorative white dots */
+.tx-globe-scene .tx-globe-land,
+.tx-globe-scene .tx-globe-network,
+.tx-globe-scene .tx-globe-particles {
+  display: none !important;
+}
+
+/* MapLibre controls/attribution are not needed inside this decorative globe */
+.tx-globe-scene .tx-landing-live-map .maplibregl-control-container {
+  display: none !important;
+}
+
+
+/* ==========================================
+   TRACEX — ONE CONTINUOUS PAGE BACKGROUND
+   Keep the cinematic intro background throughout
+========================================== */
+
+/* Main page background */
+html,
+body,
+#root {
+  min-height: 100%;
+  background: #030b16 !important;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Remove the separate background from the second section */
+.tx-landing-page,
+.tx-landing-page.login-page,
+.tx-landing-page.cs-login-screen {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 0 !important;
+
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Make the content container transparent */
+.tx-landing-page .login-container {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Remove the rectangular hero frame */
+.tx-landing-page .tx-hero-frame {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Remove separate trust-strip background */
+.tx-landing-page .tx-trust-strip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep all landing page content visible */
+.tx-landing-page .tx-hero-content,
+.tx-landing-page .tx-globe-scene,
+.tx-landing-page .tx-data-panel {
+  position: relative;
+  z-index: 2;
+}
+
+/* Remove the second section's extra background effects */
+.tx-landing-page .login-background-grid {
+  display: none !important;
+}
+
+/* ==========================================
+   TRACEX — RESTORE ORIGINAL GLOBE LAYOUT
+========================================== */
+
+/* Restore the original two-column hero layout */
+.tx-landing-page .tx-hero-content {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 35px !important;
+}
+
+/* Restore globe scene positioning */
+.tx-landing-page .tx-globe-scene {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 510px !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  perspective: 1200px;
+}
+
+/* Restore globe position and floating animation */
+.tx-landing-page .tx-globe-scene .tx-globe {
+  position: relative !important;
+  z-index: 3 !important;
+  width: min(68%, 390px) !important;
+  aspect-ratio: 1 !important;
+  flex-shrink: 0 !important;
+  animation: tx-globe-float 6s ease-in-out infinite !important;
+}
+
+/* Restore absolute positioning of information cards */
+.tx-landing-page .tx-globe-scene .tx-data-panel {
+  position: absolute !important;
+  z-index: 5 !important;
+  width: 150px !important;
+  min-height: 100px !important;
+  transform: none !important;
+}
+
+/* Network analytics — left side */
+.tx-landing-page .tx-globe-scene .panel-one {
+  top: 24% !important;
+  left: 0 !important;
+  right: auto !important;
+}
+
+/* Global activity — upper right */
+.tx-landing-page .tx-globe-scene .panel-two {
+  top: 16% !important;
+  right: 0 !important;
+  left: auto !important;
+}
+
+/* Crypto tracking — lower right */
+.tx-landing-page .tx-globe-scene .panel-three {
+  top: auto !important;
+  right: 1% !important;
+  bottom: 17% !important;
+  left: auto !important;
+}
+
+/* Keep orbital rings behind the globe */
+.tx-landing-page .tx-globe-scene .tx-globe-orbit {
+  position: absolute !important;
+  z-index: 1 !important;
+  pointer-events: none;
+}
+
+/* Keep platform beneath the globe */
+.tx-landing-page .tx-globe-scene .tx-globe-platform {
+  position: absolute !important;
+  z-index: 2 !important;
+  bottom: 7% !important;
+  left: 50% !important;
+  width: 88% !important;
+  transform: translateX(-50%) !important;
+}
+
+/* Responsive layout */
+@media (max-width: 1050px) {
+  .tx-landing-page .tx-globe-scene {
+    height: 440px !important;
+  }
+
+  .tx-landing-page .tx-globe-scene .tx-globe {
+    width: min(68%, 340px) !important;
+  }
+
+  .tx-landing-page .tx-globe-scene .tx-data-panel {
+    width: 130px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .tx-landing-page .tx-hero-content {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tx-landing-page .tx-globe-scene {
+    height: 420px !important;
+  }
+
+  .tx-landing-page .tx-globe-scene .tx-globe {
+    width: min(68%, 290px) !important;
+  }
+}
+
+/* ==========================================
+   TRACEX — FULL PAGE STAR BACKGROUND
+   Continuous background from intro to landing
+========================================== */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  background: #030b16 !important;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+}
+
+/* Full-screen star layer — stays behind all content */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-color: #030b16;
+
+  background-image:
+    radial-gradient(1px 1px at 5% 8%, rgba(40, 190, 255, .8) 99%, transparent),
+    radial-gradient(1px 1px at 12% 42%, rgba(80, 210, 255, .65) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 20% 18%, rgba(40, 190, 255, .75) 99%, transparent),
+    radial-gradient(1px 1px at 28% 72%, rgba(80, 210, 255, .7) 99%, transparent),
+    radial-gradient(1px 1px at 36% 35%, rgba(40, 190, 255, .7) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 44% 88%, rgba(80, 210, 255, .8) 99%, transparent),
+    radial-gradient(1px 1px at 53% 12%, rgba(40, 190, 255, .75) 99%, transparent),
+    radial-gradient(1px 1px at 61% 57%, rgba(80, 210, 255, .65) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 70% 25%, rgba(40, 190, 255, .8) 99%, transparent),
+    radial-gradient(1px 1px at 78% 82%, rgba(80, 210, 255, .7) 99%, transparent),
+    radial-gradient(1px 1px at 87% 44%, rgba(40, 190, 255, .75) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 95% 15%, rgba(80, 210, 255, .8) 99%, transparent);
+
+  background-size: 100% 100%;
+  animation: tx-fullpage-stars 5s ease-in-out infinite alternate;
+}
+
+/* Keep the entire page transparent over the star layer */
+#root,
+.tx-landing-page,
+.tx-landing-page .login-container,
+.tx-landing-page .tx-hero,
+.tx-landing-page .tx-hero-frame,
+.tx-landing-page .tx-hero-content,
+.tx-scroll-section,
+.tx-scroll-sticky {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Remove the horizontal boundary between sections */
+.tx-scroll-section,
+.tx-scroll-sticky {
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Remove the old landing page background grid */
+.tx-landing-page .login-background-grid {
+  display: none !important;
+}
+
+/* Keep content above the star layer */
+#root > *,
+.tx-landing-page > *,
+.tx-scroll-sticky > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Gentle star twinkle */
+@keyframes tx-fullpage-stars {
+  from {
+    opacity: .55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==========================================
+   TRACEX — GLOBAL CINEMATIC STAR BACKGROUND
+========================================== */
+
+/* Keep the original animated canvas fixed to the viewport */
+.tx-scroll-particles {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  display: block !important;
+}
+
+/* Make the intro section transparent */
+.tx-scroll-section {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Keep the sticky scene transparent */
+.tx-scroll-sticky {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Grid stays behind the emblem */
+.tx-scroll-grid {
+  pointer-events: none;
+}
+
+/* Keep the intro emblem and navigation above particles */
+.tx-animation-navbar,
+.tx-animation-svg {
+  position: relative;
+  z-index: 2;
+}
+
+/* Landing section uses the same background */
+.tx-landing-page,
+.tx-landing-page .login-container,
+.tx-landing-page .tx-hero,
+.tx-landing-page .tx-hero-frame,
+.tx-landing-page .tx-hero-content {
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+/* Keep landing content above the stars */
+.tx-landing-page {
+  position: relative;
+  z-index: 1;
+}
+
+/* REMOVE HORIZONTAL BACKGROUND LINE */
+
+/* Same background across the complete page */
+html,
+body,
+#root {
+  background: #030b16 !important;
+}
+
+/* Remove section background transitions */
+.tx-scroll-section,
+.tx-scroll-sticky,
+.tx-landing-page,
+.tx-landing-page.login-page,
+.tx-landing-page.cs-login-screen,
+.tx-landing-page .login-container,
+.tx-landing-page .tx-hero,
+.tx-landing-page .tx-hero-frame {
+  background: transparent !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Remove decorative horizontal separators */
+.tx-scroll-section::before,
+.tx-scroll-section::after,
+.tx-scroll-sticky::before,
+.tx-scroll-sticky::after,
+.tx-landing-page::before,
+.tx-landing-page::after {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep original animated stars visible */
+.tx-scroll-particles {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+/* TRACEX — UNIFIED INTRO + LANDING BACKGROUND */
+
+html,
+body,
+#root {
+  background-color: #030b16 !important;
+}
+
+/* Use the same background for both sections */
+.tx-scroll-section,
+.tx-scroll-sticky,
+.login-page.cs-login-screen.tx-landing-page,
+.tx-landing-page .login-container,
+.tx-landing-page .tx-hero {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Remove extra landing background overlays */
+.login-page.cs-login-screen.tx-landing-page::before,
+.login-page.cs-login-screen.tx-landing-page::after {
+  display: none !important;
+}
+
+/* Remove the separate hero background */
+.tx-landing-page .tx-hero-frame {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Keep the decorative grid hidden */
+.tx-landing-page .login-background-grid {
+  display: none !important;
+}
+
+/* =========================================
+   TRACEX FINAL FIX — REMOVE INTRO/LANDING SEAM
+   ========================================= */
+
+/* Use one continuous page background */
+html,
+body,
+#root {
+  background: #030b16 !important;
+  margin: 0 !important;
+}
+
+/* Remove the separate intro background */
+.tx-scroll-section,
+.tx-scroll-sticky {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Remove the separate landing background */
+.login-page.cs-login-screen.tx-landing-page,
+.tx-landing-page .login-container,
+.tx-landing-page .tx-hero,
+.tx-landing-page .tx-hero-frame,
+.tx-landing-page .tx-hero-content {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-top: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Remove section spacing that can expose a boundary */
+.tx-landing-page {
+  margin-top: 0 !important;
+  border-top: 0 !important;
+}
+
+/* Keep the star background visible */
+.tx-scroll-particles {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  pointer-events: none !important;
+}
+
+/* Remove the old landing grid */
+.tx-landing-page .login-background-grid {
+  display: none !important;
+}
+
+/* =========================================
+   TRACEX — FUTURISTIC LOGIN TYPOGRAPHY
+   Reference style: Geometric / Sci-fi
+   ========================================= */
+
+
+/* Login page base font */
+.login-page.cs-login-screen {
+  font-family: 'Rajdhani', sans-serif;
+}
+
+/* TRACEX brand */
+.login-page.cs-login-screen .login-brand h1 {
+  font-family: 'Michroma', sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* Main login headline */
+.login-page.cs-login-screen .tx-login-about h2 {
+  font-family: 'Michroma', sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.35 !important;
+}
+
+/* Login card heading */
+.login-page.cs-login-screen .login-card-header h2 {
+  font-family: 'Michroma', sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Section headings and feature titles */
+.login-page.cs-login-screen .tx-login-feature h3 {
+  font-family: 'Michroma', sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Eyebrows and labels */
+.login-page.cs-login-screen .tx-login-eyebrow,
+.login-page.cs-login-screen .login-field label {
+  font-family: 'Rajdhani', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+}
+
+/* Descriptions and form text */
+.login-page.cs-login-screen p,
+.login-page.cs-login-screen input,
+.login-page.cs-login-screen button {
+  font-family: 'Rajdhani', sans-serif !important;
+}

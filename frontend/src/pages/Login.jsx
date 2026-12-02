@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -13,7 +14,7 @@ import { API_BASE_URL } from "../api";
 import * as faceapi from "@vladmandic/face-api";
 
 import "../styles/theme.css";
-
+import "../styles/TraceXLogin.css";
 /* =========================================================
    FACE API CONFIGURATION
    ========================================================= */
@@ -59,6 +60,31 @@ async function loadFaceModels() {
     faceModelsPromise = null;
     faceModelsLoaded = false;
     throw error;
+  }
+}
+
+function getCameraErrorMessage(cameraError) {
+  if (typeof window !== "undefined" && !window.isSecureContext) {
+    return "Camera access requires a secure connection. Open TraceX over HTTPS or localhost, then try again.";
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return "This browser does not support camera access. Open TraceX in a current version of Chrome, Edge, Firefox, or Safari.";
+  }
+
+  switch (cameraError?.name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "Camera access is blocked. Use the lock icon beside the address bar to allow Camera for this site, then select Retry Camera.";
+    case "NotFoundError":
+      return "No camera was found. Connect or enable a webcam, then select Retry Camera.";
+    case "NotReadableError":
+    case "TrackStartError":
+      return "Your camera is being used by another app. Close that app, then select Retry Camera.";
+    case "OverconstrainedError":
+      return "A compatible camera could not be selected. Check your camera settings, then select Retry Camera.";
+    default:
+      return cameraError?.message || "Unable to start the camera. Check your camera settings, then select Retry Camera.";
   }
 }
 
@@ -332,6 +358,9 @@ export function FaceRecognition({
   const [error, setError] =
     useState("");
 
+  const [cameraAttempt, setCameraAttempt] =
+    useState(0);
+
   const [capturedDescriptors, setCapturedDescriptors] =
     useState([]);
 
@@ -348,6 +377,7 @@ export function FaceRecognition({
     const startCamera = async () => {
       try {
         setError("");
+        setCameraReady(false);
         setStatus(
           "Loading face recognition models..."
         );
@@ -363,6 +393,18 @@ export function FaceRecognition({
         setStatus(
           "Requesting camera access..."
         );
+
+        if (!window.isSecureContext) {
+          const secureContextError = new Error("Camera access requires HTTPS or localhost.");
+          secureContextError.name = "SecurityError";
+          throw secureContextError;
+        }
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+          const unsupportedError = new Error("Camera access is not supported in this browser.");
+          unsupportedError.name = "NotSupportedError";
+          throw unsupportedError;
+        }
 
         const stream =
           await navigator.mediaDevices.getUserMedia(
@@ -392,20 +434,23 @@ export function FaceRecognition({
 
         streamRef.current = stream;
 
-        if (videoRef.current) {
-          videoRef.current.srcObject =
-            stream;
-
-          await videoRef.current.play();
-
-          setCameraReady(true);
-
-          setStatus(
-            mode === "register"
-              ? "Position your face inside the guide."
-              : "Looking for your face..."
-          );
+        const video = videoRef.current;
+        if (!video) {
+          stream.getTracks().forEach((track) => track.stop());
+          throw new Error("The camera preview could not start. Please select Retry Camera.");
         }
+
+        video.srcObject = stream;
+
+        await video.play();
+
+        setCameraReady(true);
+
+        setStatus(
+          mode === "register"
+            ? "Position your face inside the guide."
+            : "Looking for your face..."
+        );
       } catch (cameraError) {
         console.error(
           "FACE CAMERA ERROR:",
@@ -416,26 +461,8 @@ export function FaceRecognition({
           return;
         }
 
-        if (
-          cameraError?.name ===
-          "NotAllowedError"
-        ) {
-          setError(
-            "Camera permission was denied. Please allow camera access and try again."
-          );
-        } else if (
-          cameraError?.name ===
-          "NotFoundError"
-        ) {
-          setError(
-            "No camera was found on this device."
-          );
-        } else {
-          setError(
-            cameraError?.message ||
-              "Unable to start face recognition."
-          );
-        }
+        setCameraReady(false);
+        setError(getCameraErrorMessage(cameraError));
 
         setStatus(
           "Face recognition could not start."
@@ -463,7 +490,15 @@ export function FaceRecognition({
         videoRef.current.srcObject = null;
       }
     };
-  }, [mode]);
+  }, [mode, cameraAttempt]);
+
+  const handleRetryCamera = () => {
+    if (processing) return;
+    setError("");
+    setCameraReady(false);
+    setStatus("Retrying camera access...");
+    setCameraAttempt((attempt) => attempt + 1);
+  };
 
 
   /* =======================================================
@@ -1032,6 +1067,18 @@ export function FaceRecognition({
 
         <div className="face-auth-actions">
 
+          {error && (
+            <button
+              type="button"
+              className="login-primary-button"
+              onClick={handleRetryCamera}
+              disabled={processing}
+            >
+              Retry Camera
+              <span>↻</span>
+            </button>
+          )}
+
           <button
             type="button"
             className="register-hello-button"
@@ -1549,33 +1596,42 @@ export default function Login() {
           =================================================== */}
 
       <div className="login-container">
+        {/* TRACEX BRAND */}
 
-        {/* =================================================
-            BRAND
-            ================================================= */}
+        {/* PROJECT INFORMATION — LEFT SIDE */}
+        <section className="tx-login-about">
+          <span className="tx-login-eyebrow">
+            BLOCKCHAIN INTELLIGENCE PLATFORM
+          </span>
 
-        <div className="login-brand cs-login-brand">
+          <h2>
+            Investigate Smarter.
+            <br />
+            <i/>Trace Every Connection.
+          </h2>
 
-          <div className="login-logo cs-login-icon">
-            T
-          </div>
-
-          <h1>
-            TraceX
-          </h1>
-
-          <p>
-            Crypto Fraud Investigation Suite
+          <p className="tx-login-description">
+            TRACEX is a blockchain investigation platform designed to help identify
+            suspicious cryptocurrency wallets, uncover fraud-linked transactions,
+            and visualize connections across blockchain networks.
           </p>
 
-        </div>
 
+
+          <div className="tx-login-note">
+            <span className="tx-status-dot" />
+            Blockchain Intelligence · Crypto Fraud Investigation
+          </div>
+        </section>
 
         {/* =================================================
             LOGIN CARD
             ================================================= */}
 
-        <div className="login-card cs-login-card">
+        <div
+  className="login-card cs-login-card tx-login-panel"
+  id="login"
+>
 
           <div className="cs-login-bar" />
 
@@ -1842,6 +1898,7 @@ export default function Login() {
         </div>
 
       </div>
+
 
 
       {/* ===================================================
