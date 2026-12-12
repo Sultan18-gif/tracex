@@ -95,7 +95,7 @@ function Signup() {
 
       switch (error.code) {
         case "auth/email-already-in-use":
-          setError("An account already exists with this email address.");
+          setError("This email is already registered. Please use the Sign in link below, or register with a different email address.");
           break;
 
         case "auth/invalid-email":

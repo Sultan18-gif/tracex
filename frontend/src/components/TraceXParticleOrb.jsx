@@ -417,7 +417,7 @@ function drawParticleSphere(
   };
 
   const reactToRipples = (x, y, elapsed, strength = 1) => {
-    const maxAge = 1900;
+    const maxAge = 1500;
     const ripples = (interaction.ripples || []).filter(
       (ripple) => elapsed - ripple.startedAt < maxAge
     );
@@ -435,12 +435,14 @@ function drawParticleSphere(
       if (distance < 0.001) continue;
 
       const age = elapsed - ripple.startedAt;
-      const waveRadius = age * 0.17;
+      // Begin with a small visible ring and expand faster so the feedback is
+      // immediate when the sphere is pressed.
+      const waveRadius = 16 + age * 0.24;
       const band = Math.abs(distance - waveRadius);
       if (band > 92) continue;
 
       const envelope = Math.pow(1 - band / 92, 2) * (1 - age / maxAge);
-      const wave = Math.sin((distance - waveRadius) * 0.16) * 11 * envelope * strength;
+      const wave = Math.sin((distance - waveRadius) * 0.16) * 13 * envelope * strength;
       offsetX += (dx / distance) * wave;
       offsetY += (dy / distance) * wave;
     }
@@ -463,8 +465,8 @@ function drawParticleSphere(
 
     // The centre logo assembles on the globe itself.
     // Particles begin scattered inside the sphere and converge into
-    // the TRACEX logo over the first 2.1 seconds after the globe appears.
-    const gatherDuration = 2100;
+    // the TRACEX logo over the first 2.7 seconds after the globe appears.
+    const gatherDuration = 2700;
     for (const point of logoParticles) {
       const localProgress = reducedMotion
         ? 1
@@ -650,9 +652,10 @@ function drawParticleSphere(
 
       const cool = clamp((rx + 1) / 2, 0, 1);
 
-      const red = Math.round(128 + cool * 70);
-      const green = Math.round(148 + cool * 70);
-      const blue = Math.round(170 + cool * 72);
+      // Keep the sphere readable, but slightly darker than the central logo.
+      const red = Math.round(104 + cool * 64);
+      const green = Math.round(123 + cool * 64);
+      const blue = Math.round(145 + cool * 66);
 
       const size =
         p.size *
@@ -756,7 +759,7 @@ function drawParticleSphere(
     for (const p of innerProjected) {
       ctx.beginPath();
 
-      ctx.fillStyle = `rgba(72, 217, 255, ${clamp(
+      ctx.fillStyle = `rgba(52, 179, 215, ${clamp(
         p.alpha,
         0.04,
         0.8
@@ -789,6 +792,17 @@ function drawParticleSphere(
       cosX,
       sinX
     );
+
+    // The only added treatment: a restrained dark dotted edge for the sphere.
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([1, Math.max(5, radius * 0.032)]);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(9, 38, 57, 0.9)";
+    ctx.lineWidth = Math.max(1.2, radius * 0.004);
+    ctx.arc(cx, cy, radius * 1.008, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   };
 
   /* =========================================
@@ -968,11 +982,11 @@ export default function TraceXParticleOrb({ className = "" }) {
     };
   }, []);
 
-  /* Any landing-page click creates a short-lived surface wave. The click is
+  /* A press immediately creates a short-lived surface wave. The position is
      mapped to the globe canvas so users can interact from any part of the
      hero without a separate overlay or global animation loop. */
   useEffect(() => {
-    const handlePageClick = (event) => {
+    const handlePagePress = (event) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
 
@@ -991,8 +1005,8 @@ export default function TraceXParticleOrb({ className = "" }) {
       rendererRef.current?.requestRender();
     };
 
-    window.addEventListener("click", handlePageClick, { passive: true });
-    return () => window.removeEventListener("click", handlePageClick);
+    window.addEventListener("pointerdown", handlePagePress, { passive: true });
+    return () => window.removeEventListener("pointerdown", handlePagePress);
   }, []);
 
   /* =========================================

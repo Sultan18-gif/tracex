@@ -75,7 +75,7 @@ function getCameraErrorMessage(cameraError) {
   switch (cameraError?.name) {
     case "NotAllowedError":
     case "SecurityError":
-      return "Camera access is blocked. Use the lock icon beside the address bar to allow Camera for this site, then select Retry Camera.";
+      return "Camera permission was denied. In Chrome, click the site-controls icon beside the address bar, open Site settings, set Camera to Allow, and reload TraceX. Also check Windows Settings > Privacy & security > Camera. Then select Retry Camera.";
     case "NotFoundError":
       return "No camera was found. Connect or enable a webcam, then select Retry Camera.";
     case "NotReadableError":
@@ -149,55 +149,14 @@ function averageDescriptors(descriptors) {
 }
 
 
-/* =========================================================
-   ACTIVE LIVENESS CHALLENGE
-
-   The browser measures landmark geometry while a person completes a changing
-   posture sequence. A successful posture sequence is not identity proof on
-   its own: identity is verified by the server-side face-template comparison.
-   ========================================================= */
-
-const LIVENESS_STEPS = [
-  { pose: "straight", instruction: "Look straight at the camera." },
-  { pose: "left", instruction: "Slowly turn your face to the left." },
-  { pose: "right", instruction: "Now slowly turn your face to the right." },
-];
-
-function pointCenter(points) {
-  const total = points.reduce(
-    (sum, point) => ({ x: sum.x + point.x, y: sum.y + point.y }),
-    { x: 0, y: 0 }
-  );
-  return { x: total.x / points.length, y: total.y / points.length };
-}
-
-function detectPose(landmarks) {
-  const leftEye = pointCenter(landmarks.getLeftEye());
-  const rightEye = pointCenter(landmarks.getRightEye());
-  const nosePoints = landmarks.getNose();
-  const nose = nosePoints[nosePoints.length - 1];
-  const mouth = pointCenter(landmarks.getMouth());
-  const eyeCenter = { x: (leftEye.x + rightEye.x) / 2, y: (leftEye.y + rightEye.y) / 2 };
-  const eyeDistance = Math.max(1, Math.abs(rightEye.x - leftEye.x));
-  const yaw = (nose.x - eyeCenter.x) / eyeDistance;
-  const pitch = (nose.y - eyeCenter.y) / Math.max(1, Math.abs(mouth.y - eyeCenter.y));
-
-  if (Math.abs(yaw) <= 0.12 && pitch >= 0.3 && pitch <= 0.72) return "straight";
-  if (yaw > 0.16) return "left";
-  if (yaw < -0.16) return "right";
-  if (pitch < 0.28) return "up";
-  if (pitch > 0.76) return "down";
-  return "unknown";
-}
-
-async function saveFaceDescriptor(descriptor, liveness) {
+async function saveFaceDescriptor(descriptor) {
   if (!isValidFaceDescriptor(descriptor)) {
     throw new Error("The captured face profile is invalid.");
   }
 
   return apiRequest("/biometrics/face-profile/enroll", {
     method: "POST",
-    body: JSON.stringify({ descriptor: Array.from(descriptor), liveness }),
+    body: JSON.stringify({ descriptor: Array.from(descriptor) }),
   });
 }
 
@@ -217,7 +176,6 @@ export function FaceRecognition({
 
   const cancelledRef = useRef(false);
   const processingRef = useRef(false);
-  const livenessRef = useRef([]);
   const descriptorRef = useRef([]);
 
   const [cameraReady, setCameraReady] =
@@ -253,7 +211,6 @@ export function FaceRecognition({
 
     const startCamera = async () => {
       try {
-        livenessRef.current = [];
         descriptorRef.current = [];
         setCapturedDescriptors([]);
         setError("");
@@ -326,9 +283,7 @@ export function FaceRecognition({
 
         setCameraReady(true);
 
-        setStatus(
-          `Active liveness step 1 of ${LIVENESS_STEPS.length}: ${LIVENESS_STEPS[0].instruction}`
-        );
+        setStatus("Camera ready. Look straight at the camera.");
       } catch (cameraError) {
         console.error(
           "FACE CAMERA ERROR:",
@@ -459,22 +414,6 @@ export function FaceRecognition({
           return;
         }
 
-        const livenessStep = LIVENESS_STEPS[livenessRef.current.length];
-        const observedPose = detectPose(detection.landmarks);
-
-        if (!livenessStep || observedPose !== livenessStep.pose) {
-          setStatus(
-            `Active liveness step ${livenessRef.current.length + 1} of ${LIVENESS_STEPS.length}: ${livenessStep?.instruction || "Keep your face in the guide."}`
-          );
-          timer = setTimeout(captureFace, 650);
-          return;
-        }
-
-        livenessRef.current = [
-          ...livenessRef.current,
-          { pose: livenessStep.pose, observedAt: new Date().toISOString() },
-        ];
-
         const descriptor =
           Array.from(
             detection.descriptor
@@ -485,19 +424,13 @@ export function FaceRecognition({
             const updated = [...previous, descriptor];
             descriptorRef.current = updated;
 
-            const sampleNumber =
-              Math.min(
-                updated.length,
-                LIVENESS_STEPS.length
-              );
+            const sampleNumber = Math.min(updated.length, 3);
 
             setStatus(
-              `Liveness posture ${sampleNumber} of ${LIVENESS_STEPS.length} accepted.`
+              `Face sample ${sampleNumber} of 3 captured. Keep looking at the camera.`
             );
 
-            if (
-              updated.length >= LIVENESS_STEPS.length
-            ) {
+            if (updated.length >= 3) {
               processingRef.current = true;
               setProcessing(true);
 
@@ -507,9 +440,9 @@ export function FaceRecognition({
                     updated
                   );
 
-                saveFaceDescriptor(averaged, livenessRef.current)
+                saveFaceDescriptor(averaged)
                   .then(() => {
-                    setStatus("Face registered securely. Do not close this window.");
+                    setStatus("Face registered successfully.");
                     setTimeout(() => {
                       if (!cancelled && !cancelledRef.current) {
                         onSuccess?.({ type: "register" });
@@ -637,9 +570,7 @@ export function FaceRecognition({
       }
 
       try {
-        setStatus(
-          `Active liveness step ${livenessRef.current.length + 1} of ${LIVENESS_STEPS.length}: ${LIVENESS_STEPS[livenessRef.current.length]?.instruction || "Verifying secure face match…"}`
-        );
+        setStatus("Looking for your registered face...");
 
         const detection =
           await faceapi
@@ -688,27 +619,14 @@ export function FaceRecognition({
           return;
         }
 
-        const livenessStep = LIVENESS_STEPS[livenessRef.current.length];
-        const observedPose = detectPose(detection.landmarks);
-
-        if (!livenessStep || observedPose !== livenessStep.pose) {
-          setStatus(
-            `Active liveness step ${livenessRef.current.length + 1} of ${LIVENESS_STEPS.length}: ${livenessStep?.instruction || "Keep your face in the guide."}`
-          );
-          timer = setTimeout(autoVerify, 650);
-          return;
-        }
-
-        livenessRef.current = [
-          ...livenessRef.current,
-          { pose: livenessStep.pose, observedAt: new Date().toISOString() },
+        descriptorRef.current = [
+          ...descriptorRef.current,
+          Array.from(detection.descriptor),
         ];
-        descriptorRef.current = [...descriptorRef.current, Array.from(detection.descriptor)];
 
-        if (livenessRef.current.length < LIVENESS_STEPS.length) {
-          const nextStep = LIVENESS_STEPS[livenessRef.current.length];
+        if (descriptorRef.current.length < 3) {
           setStatus(
-            `Liveness posture accepted. Next: ${nextStep.instruction}`
+            `Face detected. Capturing sample ${descriptorRef.current.length} of 3...`
           );
           timer = setTimeout(autoVerify, 650);
           return;
@@ -716,14 +634,13 @@ export function FaceRecognition({
 
         processingRef.current = true;
         setProcessing(true);
-        setStatus("Comparing your live face with the protected account template…");
+        setStatus("Verifying your face...");
 
         const averaged = averageDescriptors(descriptorRef.current);
         const verification = await apiRequest("/biometrics/face-profile/verify", {
           method: "POST",
           body: JSON.stringify({
             descriptor: Array.from(averaged),
-            liveness: livenessRef.current,
           }),
         });
 
@@ -871,7 +788,9 @@ export function FaceRecognition({
             <div className="face-guide-corner bottom-right" />
 
             <div className="face-guide-text">
-              {LIVENESS_STEPS[livenessRef.current.length]?.instruction || "Secure face comparison in progress"}
+              {mode === "register"
+                ? "Look straight at the camera to register your face"
+                : "Look straight at the camera for face verification"}
             </div>
 
           </div>
